@@ -5,7 +5,15 @@ All notable changes to deadgraph are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- An import ending in `.ts` that resolves only to `.d.ts` is resolved, as TypeScript does.
+- Exports of an entry, and anything it re-exports, are counted as used.
+- An interface and a namespace with one name are reported once.
+
 ### Added
+
+- `bench/real-projects.js` and `bench/results/real-projects*`: a check on pinned npm packages, with a manual review.
 
 - `deadgraph-core` library: config, discovery, parallel parse, resolve, file
   graph, two-pass mark-and-sweep, symbol usage, dependency checks.

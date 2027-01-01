@@ -98,3 +98,11 @@ package for other platforms is not built. See the status in the [README](../READ
 
 Each decision that the specification left open is listed in `DECISIONS.md`, with
 the reason and the choice that makes the fewest false reports.
+
+## Published packages: what the real-package check found
+
+Checked on zod@4.6.7 and date-fns@4.4.0 (`bench/real-projects.js`, with the manual review in `bench/results/real-projects-review.md`).
+
+- **Shipped bundles and shims are `unused-file` false positives.** date-fns ships browser bundles (`cdn.js`, `cdn.min.js`) that are loaded by URL, and type shims (`types.js`). All 209 of its high-confidence `unused-file` issues are of this kind. For a library that publishes these files on purpose, add them to `ignore`.
+- **Files that exist only for the repository are reported.** zod ships benchmark sources (`src/v3/benchmarks/*`). They are true for the package, but a repository script may use them.
+- **`unlisted-dependency` depends on which `package.json` is analysed.** The test imports in a published tarball name packages that it does not list, while the repository lists them under `devDependencies`.

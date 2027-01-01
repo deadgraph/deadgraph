@@ -218,3 +218,12 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - The first commit `21e8910` has a model-name co-author trailer, which the goal forbids. Fixing it needs a history rewrite and force push, so it is an owner decision. Later commits have none.
 - Mutation checks for NestJS were run by hand, not kept as tests.
 - Real-repository benchmarks (at least five pinned OSS repos, two NestJS) were not run.
+
+## Phase 8 addendum: real npm packages (SPEC 14)
+
+- **Method.** `bench/real-projects.js` downloads pinned npm packages that ship their source (zod@4.6.7, date-fns@4.4.0), runs deadgraph on them, and screens each high-confidence issue for a reference elsewhere in the package. The screen is an upper bound. The verdicts were made by reading the code, and they are in `bench/results/real-projects-review.md`.
+- **Scope.** Two packages, not the five repositories that SPEC 14 asks for. Two NestJS repositories were not checked, because GitHub access is limited to `deadgraph/deadgraph` and the npm packages that ship source do not include NestJS. This is a real gap, not a finished item.
+- **Result.** zod: 25 of 25 reviewed high issues are correct for the package. date-fns: 209 high `unused-file` issues are shipped bundles and shims, so they are false positives for its users. That is far above the 5% precision target. Whether shipped-but-unreached files should be `medium` for published libraries is an owner decision, because it changes what `high` means. Until then, `docs/limits.md` tells users to add them to `ignore`.
+- **Fix found by the check: entries re-export as public API.** Exports of an entry, and anything it re-exports with `export *` or `export { x } from`, were reported unused when the chain was not reached through an import. The symbol walk now starts from entry exports. Fixture `entry-reexport`; mutation-checked.
+- **Fix found by the check: declaration merging.** An interface and a namespace with one name gave two issues. The name is now reported once. Fixture `declaration-merge`; mutation-checked.
+- **Fix found by the check: `.ts` to `.d.ts`.** Covered in the resolve commit above. Fixture `resolve-dts`; mutation-checked.
