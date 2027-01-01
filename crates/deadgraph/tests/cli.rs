@@ -219,3 +219,17 @@ fn timings_go_to_stderr_and_leave_stdout_alone() {
     }
     assert!(!plain.contains("timing "));
 }
+
+#[test]
+fn unknown_rule_code_is_a_config_error() {
+    let dir = scratch("config-unknown-rule");
+    copy_dir(&fixtures().join("nest-live"), &dir);
+    std::fs::write(
+        dir.join("deadgraph.json"),
+        "{ \"rules\": { \"unused-fiel\": \"warn\" } }\n",
+    )
+    .unwrap();
+    let (_, err, code) = run(&["--format", "agent", dir.to_str().unwrap()]);
+    assert_eq!(code, 2);
+    assert!(err.contains("unknown issue code"), "{err}");
+}

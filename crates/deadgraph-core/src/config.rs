@@ -122,6 +122,16 @@ impl Config {
                 )));
             }
         }
+        // A misspelled code would otherwise be ignored without a word.
+        for key in file
+            .rules
+            .keys()
+            .chain(file.workspaces.values().flat_map(|w| w.rules.keys()))
+        {
+            if crate::issue::Code::parse(key).is_none() {
+                return Err(Error::Config(format!("rules.{key}: unknown issue code")));
+            }
+        }
         Ok(Config {
             file,
             min_confidence,
@@ -157,5 +167,28 @@ impl Config {
             Some(RuleSetting::Warn) => Some(Severity::Warn),
             None => Some(default_rule(code)),
         }
+    }
+}
+
+#[cfg(test)]
+mod schema_tests {
+    use crate::issue::Code;
+
+    /// The schema's list of rule keys must be exactly the issue codes.
+    #[test]
+    fn schema_lists_every_issue_code() {
+        let text = include_str!("../../../schemas/deadgraph.schema.json");
+        let schema: serde_json::Value = serde_json::from_str(text).unwrap();
+        let listed: Vec<String> = schema["properties"]["rules"]["propertyNames"]["enum"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect();
+        let mut expected: Vec<String> = Code::ALL.iter().map(|c| c.as_str().to_string()).collect();
+        let mut listed = listed;
+        expected.sort();
+        listed.sort();
+        assert_eq!(listed, expected);
     }
 }
