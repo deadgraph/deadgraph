@@ -1,5 +1,7 @@
 {
-  "entries": ["src/main.ts"],
+  "entries": [
+    "src/main.ts"
+  ],
   "testEntries": [],
   "files": [
     "src/app.module.ts",
@@ -13,5 +15,36 @@
     "src/plugins/legacy.ts",
     "src/plugins/registry.ts",
     "src/utils/date.ts"
+  ],
+  "codes": [
+    "nest-unused-provider",
+    "nest-unused-module-export"
+  ],
+  "issues": [
+    {
+      "code": "nest-unused-provider",
+      "file": "src/mail/legacy-mailer.service.ts",
+      "symbol": "LegacyMailerService",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/mail/template.service.ts",
+      "symbol": "TemplateService",
+      "confidence": "high",
+      "related": "LegacyMailerService"
+    },
+    {
+      "code": "nest-unused-module-export",
+      "file": "src/mail/mail.module.ts",
+      "symbol": "TemplateService",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/app.service.ts",
+      "symbol": "AppService",
+      "confidence": "high"
+    }
   ]
 }

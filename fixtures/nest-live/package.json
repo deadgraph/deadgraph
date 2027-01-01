@@ -1,0 +1,8 @@
+{
+  "name": "nest-live",
+  "private": true,
+  "dependencies": {
+    "@nestjs/common": "*",
+    "@nestjs/core": "*"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    "src/index.ts"
+  ],
+  "files": [
+    "src/index.ts",
+    "src/lib.controller.ts",
+    "src/lib.module.ts",
+    "src/lib.service.ts"
+  ],
+  "codes": [
+    "nest-unused-provider",
+    "nest-unused-module-export"
+  ],
+  "issues": [
+    {
+      "code": "nest-unused-provider",
+      "file": "src/lib.service.ts",
+      "symbol": "Other",
+      "confidence": "high"
+    }
+  ]
+}

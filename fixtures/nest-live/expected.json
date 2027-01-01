@@ -1,0 +1,104 @@
+{
+  "entries": [
+    "apps/worker/src/main.ts",
+    "src/main.ts"
+  ],
+  "files": [
+    "apps/worker/src/main.ts",
+    "apps/worker/src/worker.module.ts",
+    "apps/worker/src/worker.service.ts",
+    "src/app.controller.ts",
+    "src/app.module.ts",
+    "src/by-type.service.ts",
+    "src/decorators.ts",
+    "src/dead.ts",
+    "src/dynamic/dynamic.module.ts",
+    "src/factory-dep.ts",
+    "src/gateway.ts",
+    "src/global/global.module.ts",
+    "src/global/global.service.ts",
+    "src/guards.ts",
+    "src/impl.ts",
+    "src/jobs.ts",
+    "src/lifecycle.service.ts",
+    "src/lookup.service.ts",
+    "src/main.ts",
+    "src/root/for-root-dead.ts",
+    "src/root/root.module.ts",
+    "src/shared/shared.module.ts",
+    "src/shared/shared.service.ts",
+    "src/tokens.ts",
+    "src/weird.service.ts"
+  ],
+  "codes": [
+    "nest-unused-provider",
+    "nest-unused-module-export"
+  ],
+  "issues": [
+    {
+      "code": "nest-unused-provider",
+      "file": "src/dead.ts",
+      "symbol": "DeadService",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/dead.ts",
+      "symbol": "ChainStart",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/dead.ts",
+      "symbol": "ChainEnd",
+      "confidence": "high",
+      "related": "ChainStart"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/dead.ts",
+      "symbol": "FactoryOnlyDead",
+      "confidence": "high",
+      "related": "DEAD_FACTORY"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/app.module.ts",
+      "symbol": "UNUSED_TOKEN",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/app.module.ts",
+      "symbol": "DEAD_FACTORY",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/shared/shared.service.ts",
+      "symbol": "SharedUnused",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/global/global.service.ts",
+      "symbol": "GlobalUnused",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-provider",
+      "file": "src/root/for-root-dead.ts",
+      "symbol": "ForRootDead",
+      "confidence": "high"
+    },
+    {
+      "code": "nest-unused-module-export",
+      "file": "src/shared/shared.module.ts",
+      "symbol": "SharedUnused",
+      "confidence": "high"
+    }
+  ],
+  "warnings": [
+    "DynamicModule"
+  ]
+}

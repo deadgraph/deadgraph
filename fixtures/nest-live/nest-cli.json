@@ -1,0 +1,10 @@
+{
+  "sourceRoot": "src",
+  "entryFile": "main",
+  "projects": {
+    "worker": {
+      "sourceRoot": "apps/worker/src",
+      "entryFile": "main"
+    }
+  }
+}
