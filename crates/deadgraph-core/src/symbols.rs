@@ -35,7 +35,9 @@ fn file_target(g: &Graph, from: usize, spec: &str) -> Option<usize> {
 }
 
 /// Usage of exports, given which files are alive.
-pub fn compute(g: &Graph, alive: &[bool]) -> Usage {
+/// `entries[f]` marks the files whose exports the package itself publishes. Every
+/// export of an entry counts as used, and so does whatever it re-exports.
+pub fn compute(g: &Graph, alive: &[bool], entries: &[bool]) -> Usage {
     let n = g.files.len();
     let mut usage = Usage {
         named: HashSet::new(),
@@ -46,6 +48,9 @@ pub fn compute(g: &Graph, alive: &[bool]) -> Usage {
     for f in 0..n {
         if !alive[f] {
             continue;
+        }
+        if entries[f] {
+            queue.push_back(Work::All(f));
         }
         let facts = &g.files[f].facts;
         // A static import() returns the module object to its caller, so every

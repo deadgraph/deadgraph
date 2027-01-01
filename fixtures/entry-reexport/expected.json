@@ -1,0 +1,9 @@
+{
+  "entries": ["src/index.ts"],
+  "files": ["src/index.ts", "src/lib/a.ts", "src/lib/b.ts"],
+  "codes": ["unused-export", "unnecessary-export", "unused-file"],
+  "issues": [
+    { "code": "unused-export", "file": "src/lib/b.ts", "symbol": "unusedB", "confidence": "high" }
+  ],
+  "_note": "Exports of an entry and everything it re-exports are public, so a1, a2 and b are used. unusedB is the control: nothing re-exports it."
+}

@@ -750,8 +750,14 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         .collect();
     let (alive_prod, _) = graph.reach(&seeds_prod);
     let (alive_all, parent) = graph.reach(&seeds_all);
-    let usage_prod = symbols::compute(&graph, &alive_prod);
-    let usage_all = symbols::compute(&graph, &alive_all);
+    let prod_entry: Vec<bool> = graph.files.iter().map(|f| f.entry_prod).collect();
+    let all_entry: Vec<bool> = graph
+        .files
+        .iter()
+        .map(|f| f.entry_prod || f.entry_test)
+        .collect();
+    let usage_prod = symbols::compute(&graph, &alive_prod, &prod_entry);
+    let usage_all = symbols::compute(&graph, &alive_all, &all_entry);
 
     clock.lap("graph and sweep");
 
