@@ -1,4 +1,5 @@
-import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
+import { Controller, Get, Inject, UseFilters, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { CacheInterceptor, ErrorFilter, TrimPipe } from './pipes';
 import { ModuleRef } from '@nestjs/core';
 import { ByTypeService } from './by-type.service';
 import { ALIAS_TOKEN, CONFIG, DB_CLIENT } from './tokens';
@@ -22,6 +23,9 @@ export class AppController {
 
   @Get()
   @UseGuards(AuthGuard)
+  @UseInterceptors(CacheInterceptor)
+  @UsePipes(TrimPipe)
+  @UseFilters(ErrorFilter)
   index(): string {
     return String(this.moduleRef.get(LookedUpService, { strict: false }) ?? '');
   }

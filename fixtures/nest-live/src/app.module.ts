@@ -17,6 +17,10 @@ import { GlobalModule } from './global/global.module';
 import { RootModule } from './root/root.module';
 import { ForRootDead } from './root/for-root-dead';
 import { DynamicModule } from './dynamic/dynamic.module';
+import { GlobalFilter, GlobalPipe } from './pipes';
+import { CacheInterceptor, ErrorFilter, TrimPipe } from './pipes';
+import { APP_FILTER as FILTER_TOKEN, APP_PIPE } from '@nestjs/core';
+import { IntervalJob, TimeoutJob, MessageHandler, EventHandler, UserResolver, CreateHandler, FindHandler, SavedHandler } from './handlers';
 
 @Module({
   imports: [
@@ -51,6 +55,19 @@ import { DynamicModule } from './dynamic/dynamic.module';
     ChainEnd,
     FactoryOnlyDead,
     DeadService,
+    CacheInterceptor,
+    TrimPipe,
+    ErrorFilter,
+    { provide: APP_PIPE, useClass: GlobalPipe },
+    { provide: FILTER_TOKEN, useClass: GlobalFilter },
+    IntervalJob,
+    TimeoutJob,
+    MessageHandler,
+    EventHandler,
+    UserResolver,
+    CreateHandler,
+    FindHandler,
+    SavedHandler,
   ],
 })
 export class AppModule {}
