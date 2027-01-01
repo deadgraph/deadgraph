@@ -182,7 +182,7 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **Config schema** is `schemas/deadgraph.schema.json`. It is copied into the main package as `schema.json`, so the `$schema` path that `init` writes resolves after install.
 - **Stale ignore entries** (an `ignore` or `ignoreExports` glob, or an `ignoreDependencies` name, that matches nothing) produce a warning. This closes the SPEC 10 requirement.
 - **GitHub annotations** are one per issue: `::error|::warning file=…,line=…,col=…,title=deadgraph::CODE symbol: reason`.
-- **Benchmarks** are in `bench/`, with pinned Knip 6.59.0 and gpt-tokenizer 4.1.2. Results are in `bench/results/`. Token cost per item is 0.95–1.14 of Knip's on the inputs measured. Speed: deadgraph is faster at 200 and 2,000 files, and Knip is faster at 10,000 (494 ms against 757 ms). Numbers are from this container, not a dedicated machine.
+- **Benchmarks** are in `bench/`, with pinned Knip 6.59.0 and gpt-tokenizer 4.1.2. Results are in `bench/results/`. Token cost per item is 0.95–1.14 of Knip's on the inputs measured. Speed: deadgraph is faster at 200 and 2,000 files, and Knip is faster at 10,000 (482 ms against 736 ms). Numbers are from this container, not a dedicated machine.
 - **Task-level benchmark** (SPEC section 11) has **not been run**. It needs pinned real repositories, an agent, and repeated runs. No result is reported.
 
 ## Phase 6 addendum: TypeORM-style loaders (SPEC section 9)

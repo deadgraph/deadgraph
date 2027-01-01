@@ -12,40 +12,40 @@
     {
       "files": 200,
       "deadgraph": {
-        "medianMs": 22,
-        "minMs": 21,
-        "maxMs": 26
+        "medianMs": 21,
+        "minMs": 19,
+        "maxMs": 25
       },
       "knip": {
-        "medianMs": 229,
-        "minMs": 203,
-        "maxMs": 241
+        "medianMs": 222,
+        "minMs": 211,
+        "maxMs": 227
       }
     },
     {
       "files": 2000,
       "deadgraph": {
         "medianMs": 160,
-        "minMs": 153,
-        "maxMs": 169
+        "minMs": 148,
+        "maxMs": 164
       },
       "knip": {
-        "medianMs": 286,
-        "minMs": 277,
-        "maxMs": 303
+        "medianMs": 279,
+        "minMs": 255,
+        "maxMs": 282
       }
     },
     {
       "files": 10000,
       "deadgraph": {
-        "medianMs": 757,
-        "minMs": 722,
-        "maxMs": 778
+        "medianMs": 736,
+        "minMs": 710,
+        "maxMs": 779
       },
       "knip": {
-        "medianMs": 494,
-        "minMs": 477,
-        "maxMs": 540
+        "medianMs": 482,
+        "minMs": 469,
+        "maxMs": 509
       }
     }
   ]
