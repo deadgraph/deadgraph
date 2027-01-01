@@ -173,3 +173,63 @@ pub fn package_name(spec: &str) -> String {
         first.to_string()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Builds a throwaway project under target/ (git-ignored). node_modules cannot
+    /// be committed as a fixture, so this test creates it.
+    fn scratch(name: &str) -> PathBuf {
+        let base = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../target/unit-tmp")
+            .join(name);
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        base
+    }
+
+    fn write(path: &Path, text: &str) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    #[test]
+    fn tsconfig_extended_from_an_installed_package_supplies_paths() {
+        let root = scratch("extends-from-package").canonicalize().unwrap();
+        // The shared config lives in node_modules and points its paths back to src/.
+        write(
+            &root.join("node_modules/@tsconfig/base/tsconfig.json"),
+            r#"{ "compilerOptions": { "baseUrl": ".", "paths": { "@ext/*": ["../../../src/ext/*"] } } }"#,
+        );
+        write(
+            &root.join("tsconfig.json"),
+            r#"{ "extends": "@tsconfig/base/tsconfig.json" }"#,
+        );
+        write(&root.join("src/ext/thing.ts"), "export const thing = 1;\n");
+        write(
+            &root.join("src/index.ts"),
+            "import { thing } from '@ext/thing';\n",
+        );
+
+        let resolver = Resolve::new(&root);
+        let got = resolver.resolve(&root.join("src/index.ts"), "@ext/thing");
+        assert_eq!(got, Resolved::File(root.join("src/ext/thing.ts")));
+    }
+
+    #[test]
+    fn node_builtins_with_and_without_prefix() {
+        assert!(is_builtin("fs"));
+        assert!(is_builtin("node:fs"));
+        assert!(is_builtin("fs/promises"));
+        assert!(!is_builtin("node:"));
+        assert!(!is_builtin("fs-extra"));
+    }
+
+    #[test]
+    fn package_name_keeps_scope() {
+        assert_eq!(package_name("@scope/pkg/sub/file"), "@scope/pkg");
+        assert_eq!(package_name("pkg/sub"), "pkg");
+        assert_eq!(package_name("pkg"), "pkg");
+    }
+}
