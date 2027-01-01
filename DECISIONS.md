@@ -165,7 +165,7 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **Dynamic modules** (`forRoot`, `forFeature`, a provider list that is not static) are skipped with a warning naming `DynamicModule`.
 - **`nest-unused-module-export`** is skipped for `@Global` modules and for library packages (private is false and `main` or `exports` is set). Consumers exclude the module's own registrations.
 - **`NEST_IMPLICIT`** in `deps.rs` lists packages that NestJS uses without an import (`reflect-metadata`, `class-validator`, `class-transformer`, `@nestjs/platform-express`). They count as used, and each has a reason in `deps.rs`.
-- **Not implemented**: TypeORM, Prisma, and Drizzle conventions (SPEC section 9, not in the Phase 6 acceptance).
+- **TypeORM, Prisma, and Drizzle**: see the Phase 6 addendum below.
 
 ## Phase 7: npm packaging (Linux x64 only)
 
@@ -185,6 +185,15 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **Benchmarks** are in `bench/`, with pinned Knip 6.59.0 and gpt-tokenizer 4.1.2. Results are in `bench/results/`. Token cost per item is 0.95–1.14 of Knip's on the inputs measured. Speed: deadgraph is faster at 200 and 2,000 files, and Knip is faster at 10,000 (494 ms against 757 ms). Numbers are from this container, not a dedicated machine.
 - **Task-level benchmark** (SPEC section 11) has **not been run**. It needs pinned real repositories, an agent, and repeated runs. No result is reported.
 
+## Phase 6 addendum: TypeORM-style loaders (SPEC section 9)
+
+- **Fixed globs are read** from `entities`, `migrations` and `subscribers` in the object given to `new DataSource({...})` and `TypeOrmModule.forRoot({...})`. A string in the array is a glob, relative to the project root, with a leading `./` removed. The files it matches are production entries, so they are not reported.
+- **Not read**: `forRootAsync` (its setup is inside a factory), computed globs such as `__dirname + '/...'`, and a list held in a variable. Classes in the list are ordinary imports and are tracked as such.
+- **Convention names**: `*.entity.*`, `*.migration.*`, `*.subscriber.*`, `prisma/seed.*`, and `schema.*` inside a `drizzle` folder. The SPEC gives the first three names and says Prisma seed and Drizzle schema files follow the same rule. It does not say which file names those are, so the choice above is a guess, and it is easy to change in `src/orm.rs`.
+- **Confidence**: an unused convention file is `low` and is tagged `orm-convention`. It is low whether or not a glob was read, because a glob that matches a file loads it, and a file that no glob matches has an untraced loader. This wins over the dynamic-import medium.
+- **Fixture correction** (`fixtures/orm-typeorm`): the first version of `expected.json` listed `data-source.ts` and `db.module.ts` as entries. Both are imported by `index.ts`, so they are not entries. The expectation was corrected, before any commit of this fixture, and the reason is recorded in its `_note`.
+- **Mutation checks**: removing glob reading fails `orm-typeorm` on the three glob-loaded entity and migration files. Removing `forRoot` recognition fails it on `models/account.entity.ts`. The originals were restored and the suite passes.
+
 ## Phase 8 addendum: `--workspace` and `--timings` (SPEC section 10)
 
 - **`--workspace`** takes a package name or a folder. The root package is not a workspace, so it cannot be selected. An unknown name is a usage error (exit 2) that lists the workspaces. The filter keeps issues whose file is inside the folder, and it runs before the exit code is computed, like every other filter.
@@ -195,7 +204,7 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 
 - Windows and macOS: not built and not tested here. CI lists them but has not been seen.
 - Platforms other than linux-x64: not built.
-- TypeORM, Prisma, Drizzle conventions.
+- TypeORM, Prisma and Drizzle loaders inside `forRootAsync` factories or computed globs.
 - Symbol-level `<` chains in the agent output. Only file-level chains are shown, plus NestJS `related`.
 - Nest issues with an unknown injection are medium, not high.
 - The first commit `21e8910` has a model-name co-author trailer, which the goal forbids. Fixing it needs a history rewrite and force push, so it is an owner decision. Later commits have none.
