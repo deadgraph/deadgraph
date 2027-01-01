@@ -174,6 +174,15 @@ Also not yet done:
 
 macOS and Windows jobs exist in CI (`.github/workflows/ci.yml`), but their results have not been seen. Publishing needs the owner's decisions: package name, npm scope, copyright holder, and the release itself.
 
+## Documentation
+
+- [Configuration reference](docs/config.md)
+- [Issue codes and how to handle them](docs/issues.md)
+- [CI and baselines](docs/ci.md)
+- [For AI agents](docs/agents.md)
+- [Known limits](docs/limits.md)
+- [Contributing](CONTRIBUTING.md)
+
 ## Built with
 
 Rust, on [Oxc](https://oxc.rs) for parsing, semantic analysis, and module resolution. [oxc_resolver](https://github.com/oxc-project/oxc-resolver) does module resolution.
