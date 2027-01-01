@@ -101,9 +101,10 @@ the reason and the choice that makes the fewest false reports.
 
 ## Published packages: what the real-package check found
 
-Checked on zod@4.6.7, date-fns@4.4.0, immer@11.2.26, valibot@1.6.0, ts-pattern@5.9.2 and superjson@2.2.7 (`bench/real-projects.js`, with the manual review in `bench/results/real-projects-review.md`).
+Checked on zod@4.6.7, date-fns@4.4.0, immer@11.2.26, valibot@1.6.0, ts-pattern@5.9.2, superjson@2.2.7, nest-starter@0.0.1 and nestjs-starter-kiit@1.1.0 (`bench/real-projects.js`, with the manual review in `bench/results/real-projects-review.md`).
 
 - **Shipped bundles and shims are `unused-file` false positives.** date-fns ships browser bundles (`cdn.js`, `cdn.min.js`) that are loaded by URL, and type shims (`types.js`). All 209 of its high-confidence `unused-file` issues are of this kind. For a library that publishes these files on purpose, add them to `ignore`.
 - **Minified, UMD and production builds shipped beside the main build are `unused-file`** (immer's `immer.production.mjs`, valibot's `index.min.*`, ts-pattern's `index.umd.js`). No `exports` condition names them, so deadgraph reports them as unused. Add them to `ignore` if they are public on purpose.
 - **Files that exist only for the repository are reported.** zod ships benchmark sources (`src/v3/benchmarks/*`). They are true for the package, but a repository script may use them.
+- **Duplicate builds in a package are `unused-file`.** nestjs-starter-kiit ships a second build in `dist/`, and its start script names a file that is not there. Deadgraph reports the whole duplicate tree as unused, which is correct for the package.
 - **`unlisted-dependency` depends on which `package.json` is analysed.** The test imports in a published tarball name packages that it does not list, while the repository lists them under `devDependencies`.
