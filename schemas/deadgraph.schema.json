@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deadgraph configuration",
+  "description": "deadgraph.json. The file may contain comments. Unknown keys are an error.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "entry": {
+      "description": "Entry file globs, relative to the project root. Added to the entries the analysis finds.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "project": {
+      "description": "Globs of files to analyse. Default: every JavaScript and TypeScript file under the root.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "ignore": {
+      "description": "Globs of files to analyse but never report.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "ignoreDependencies": {
+      "description": "Package names never reported as unused or unlisted.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "ignoreExports": {
+      "description": "Per file glob, export names that are never reported.",
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "string" } }
+    },
+    "rules": {
+      "description": "Severity per issue code. \"off\" turns the code off.",
+      "type": "object",
+      "additionalProperties": { "enum": ["error", "warn", "off"] }
+    },
+    "frameworks": {
+      "description": "Framework rules. \"auto\" turns a rule on when its package is in package.json.",
+      "type": "object",
+      "properties": {
+        "nestjs": { "oneOf": [{ "type": "boolean" }, { "const": "auto" }] }
+      },
+      "additionalProperties": true
+    },
+    "minConfidence": { "enum": ["high", "medium", "low"] },
+    "production": {
+      "description": "Ignore test files and test-only code.",
+      "type": "boolean"
+    },
+    "autoEntries": {
+      "description": "Find entries from package.json and conventional names. Default true.",
+      "type": "boolean"
+    },
+    "workspaces": {
+      "description": "Per workspace overrides. The key is the workspace package name or directory.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rules": {
+            "type": "object",
+            "additionalProperties": { "enum": ["error", "warn", "off"] }
+          }
+        }
+      }
+    }
+  }
+}

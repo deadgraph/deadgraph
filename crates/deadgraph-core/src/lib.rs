@@ -15,6 +15,7 @@ pub mod error;
 pub mod explain;
 pub mod facts;
 pub mod graph;
+pub mod init;
 pub mod issue;
 pub mod jsonc;
 pub mod manifest;

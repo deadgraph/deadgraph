@@ -68,11 +68,17 @@ enum Command {
         #[arg(long)]
         output: Option<PathBuf>,
     },
-    /// Agent snippet for AGENTS.md.
+    /// Suggest a deadgraph.json.
     Init {
-        /// Print the agent snippet to stdout. The file is not changed.
+        /// Print the agent snippet to stdout instead. Writes nothing.
         #[arg(long)]
         agent: bool,
+        /// Project directory.
+        #[arg(long, default_value = ".")]
+        path: PathBuf,
+        /// Overwrite an existing deadgraph.json.
+        #[arg(long)]
+        force: bool,
     },
 }
 
@@ -137,7 +143,7 @@ fn main() -> ExitCode {
             config,
             output,
         }) => run_baseline(&path, config, output),
-        Some(Command::Init { agent }) => run_init(agent),
+        Some(Command::Init { agent, path, force }) => run_init(agent, &path, force),
         None => run_analyze(cli.run),
     }
 }
@@ -284,14 +290,28 @@ fn run_baseline(path: &Path, config: Option<PathBuf>, output: Option<PathBuf>) -
     ))
 }
 
-fn run_init(agent: bool) -> ExitCode {
-    if !agent {
+fn run_init(agent: bool, path: &Path, force: bool) -> ExitCode {
+    if agent {
+        return write_stdout(AGENT_SNIPPET);
+    }
+    let target = path.join("deadgraph.json");
+    if target.exists() && !force {
         return fail(
             2,
-            "init needs --agent. Writing a config file is not implemented yet.",
+            &format!(
+                "{} already exists. Use --force to overwrite it.",
+                target.display()
+            ),
         );
     }
-    write_stdout(AGENT_SNIPPET)
+    let text = match deadgraph_core::init::suggest(path) {
+        Ok(t) => t,
+        Err(e) => return fail(e.exit_code() as u8, &e.to_string()),
+    };
+    if let Err(e) = std::fs::write(&target, text) {
+        return fail(3, &format!("cannot write {}: {e}", target.display()));
+    }
+    write_stdout(&format!("wrote {}\n", target.display()))
 }
 
 /// Under 150 tokens. The user pastes it into AGENTS.md or CLAUDE.md. It is never written by the tool.
