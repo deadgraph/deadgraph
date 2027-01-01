@@ -246,3 +246,10 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **Dependency checks** (`deny.toml`, run with cargo-deny 0.22.3 here): `licenses`, `advisories`, `bans` and `sources` pass. `bans` shows duplicate versions of `smallvec`, `syn`, `windows-link`, `windows-sys` and `hashbrown` as warnings. They come from the dependency tree and are not errors.
 - **License allow list**: MIT, Apache-2.0 (with and without the LLVM exception), Unicode-3.0 and Unlicense, plus Zlib. These are the licenses the tree uses. Only the licenses the tree uses are allowed, so a new dependency with another license fails the check. The project's own license is still unconfirmed (MIT by default).
 - **CI**: a `deny` job in `.github/workflows/ci.yml` runs `cargo deny check` through `EmbarkStudios/cargo-deny-action@v2`. The job has not run on GitHub. The commands were run locally.
+
+## Owner decisions (recorded)
+
+- **Extra real repositories (SPEC 14): yes, pending names.** Add one or two public NestJS repositories with source, read-only, to run the real-repository check. Until then, the two NestJS starters are the only NestJS evidence, and they are small.
+- **CI on macOS and Windows: yes, owner to check.** The `test` matrix in `.github/workflows/ci.yml` covers them. Their results are not in this repository's history yet. Until the owner reports them, macOS and Windows are not verified.
+- **SPEC 11 task-level benchmark: out of scope for this goal.** It needs one agent run per tool on pinned repositories, with Knip and fallow, and a total token count. It is recorded as not done, and it is a separate piece of work.
+- **Rewriting `develop` to remove the four model-name trailers: no.** Commits `21e8910`, `497b7fa`, `e782d95` and `58b0ec1` keep their trailers. Later commits do not have them. A force-push to a shared branch is not done here.
