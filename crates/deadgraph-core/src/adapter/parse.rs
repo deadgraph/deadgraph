@@ -310,6 +310,66 @@ fn is_orm_callee(callee: &Expression) -> bool {
     }
 }
 
+fn is_for_root_async(callee: &Expression) -> bool {
+    matches!(callee, Expression::StaticMemberExpression(m) if m.property.name.as_str() == "forRootAsync")
+}
+
+fn unparen<'e>(mut e: &'e Expression<'e>) -> &'e Expression<'e> {
+    while let Expression::ParenthesizedExpression(p) = e {
+        e = &p.expression;
+    }
+    e
+}
+
+/// The value of the first `return` at the top level of a function body.
+fn returned<'e>(body: &'e FunctionBody<'e>) -> Option<&'e Expression<'e>> {
+    body.statements.iter().find_map(|st| match st {
+        Statement::ReturnStatement(r) => r.argument.as_ref().map(unparen),
+        _ => None,
+    })
+}
+
+/// The object a factory returns: an arrow with an expression body, or an arrow or a
+/// function with a block body.
+fn factory_result<'e>(factory: &'e Expression<'e>) -> Option<&'e Expression<'e>> {
+    match factory {
+        Expression::ArrowFunctionExpression(f) => match &f.body {
+            ArrowFunctionBody::FunctionBody(body) => returned(body),
+            _ => f.body.as_expression().map(unparen),
+        },
+        Expression::FunctionExpression(f) => function_result(f),
+        _ => None,
+    }
+}
+
+fn function_result<'e>(f: &'e Function<'e>) -> Option<&'e Expression<'e>> {
+    f.body.as_deref().and_then(returned)
+}
+
+/// `forRootAsync({ useFactory: () => ({ ... }) })`, and the method form
+/// `useFactory() { return {...} }`: the objects the factories return.
+fn factory_values(args: &[Argument]) -> Vec<Val> {
+    let mut out = Vec::new();
+    for a in args {
+        let Some(Expression::ObjectExpression(o)) = a.as_expression() else {
+            continue;
+        };
+        for p in &o.properties {
+            let (key, result) = match p {
+                ObjectPropertyKind::ObjectProperty(p) => (&p.key, factory_result(&p.value)),
+                ObjectPropertyKind::MethodProperty(m) => (&m.key, function_result(&m.value)),
+                ObjectPropertyKind::SpreadProperty(_) => continue,
+            };
+            if key.static_name().is_some_and(|n| n == "useFactory")
+                && let Some(result) = result
+            {
+                out.push(val(result));
+            }
+        }
+    }
+    out
+}
+
 fn config_values(args: &[Argument]) -> Vec<Val> {
     args.iter()
         .filter_map(|a| a.as_expression().map(val))
@@ -373,7 +433,9 @@ impl<'a, 's> Visit<'a> for Collector<'s> {
                 }
             }
         }
-        if is_orm_callee(&it.callee) {
+        if is_for_root_async(&it.callee) {
+            self.orm_configs.extend(factory_values(&it.arguments));
+        } else if is_orm_callee(&it.callee) {
             self.orm_configs.extend(config_values(&it.arguments));
         }
         walk::walk_call_expression(self, it);

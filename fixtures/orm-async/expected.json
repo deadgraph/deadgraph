@@ -1,0 +1,9 @@
+{
+  "entries": ["src/index.ts", "src/items/item.entity.ts", "src/migrations/init.ts"],
+  "files": ["src/index.ts", "src/db.module.ts", "src/items/item.entity.ts", "src/migrations/init.ts", "src/old/legacy.entity.ts"],
+  "codes": ["unused-file"],
+  "issues": [
+    { "code": "unused-file", "file": "src/old/legacy.entity.ts", "confidence": "low" }
+  ],
+  "_note": "Both forRootAsync factory forms are read: an arrow returning an object, and a method returning one. Their fixed globs make item.entity.ts and init.ts entries. legacy.entity.ts matches no glob, so it is a low-confidence convention file."
+}

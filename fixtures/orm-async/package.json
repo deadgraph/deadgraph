@@ -1,0 +1,1 @@
+{ "name": "orm-async", "private": true, "dependencies": { "@nestjs/common": "*", "@nestjs/core": "*", "@nestjs/typeorm": "*" } }
