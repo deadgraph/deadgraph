@@ -1,0 +1,8 @@
+{
+  "codes": ["unused-file", "unused-dependency", "unlisted-dependency", "unresolved-import"],
+  "issues": [
+    { "code": "unused-file", "file": "apps/web/src/unused.ts", "confidence": "high" },
+    { "code": "unused-dependency", "file": "apps/web/package.json", "symbol": "zod", "confidence": "medium" }
+  ],
+  "_note": "pnpm: pnpm-workspace.yaml defines the packages. shared-lib resolves to its src, via exports.types -> dist/index.d.ts mapped back through outDir and rootDir. workspace:* is a dependency that is used. The exports map is keyed with a dot, so the mapping reads .default and .types."
+}

@@ -1,0 +1,5 @@
+{
+  "name": "@ws/ui",
+  "version": "1.0.0",
+  "exports": { ".": { "bun": "./src/index.ts", "import": "./dist/index.js" } }
+}

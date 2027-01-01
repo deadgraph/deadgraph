@@ -1,0 +1,12 @@
+{
+  "codes": ["unused-file", "unused-dependency", "unlisted-dependency", "unresolved-import"],
+  "issues": [
+    { "code": "unused-file", "file": "packages/core/src/legacy.ts", "confidence": "high" },
+    { "code": "unused-file", "file": "packages/app/src/dead.ts", "confidence": "high" },
+    { "code": "unused-dependency", "file": "packages/app/package.json", "symbol": "lodash", "confidence": "medium" },
+    { "code": "unused-dependency", "file": "packages/app/package.json", "symbol": "@types/ghost", "confidence": "medium" },
+    { "code": "unused-dependency", "file": "package.json", "symbol": "typescript", "confidence": "medium" },
+    { "code": "unlisted-dependency", "file": "packages/app/src/server.ts", "symbol": "left-pad", "confidence": "high" }
+  ],
+  "_note": "Not expected: @ws/core (a workspace dependency used by an import that resolves to source), express (used, so @types/express is used too), vitest (used by a script), react (peer dependency), typescript in packages/core (used by tsc, via the known binary table), prettier-plugin-organize-imports (named in .prettierrc.json). The script bins are checked from the table because node_modules is not installed here."
+}

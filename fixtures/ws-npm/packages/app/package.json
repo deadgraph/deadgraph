@@ -1,0 +1,10 @@
+{
+  "name": "@ws/app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/server.js",
+  "scripts": { "test": "vitest run", "start": "node dist/server.js" },
+  "dependencies": { "@ws/core": "*", "express": "^4.19.0", "lodash": "^4.17.21" },
+  "devDependencies": { "vitest": "^2.0.0", "@types/express": "^4.17.0", "@types/ghost": "^1.0.0" },
+  "peerDependencies": { "react": "*" }
+}

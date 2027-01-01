@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
+use crate::adapter::resolve::{is_bare, package_name};
 use crate::config::Config;
 use crate::graph::{Graph, Target};
 use crate::issue::{Code, Confidence, Issue};
@@ -121,8 +122,16 @@ pub fn analyze(
     //    as users keeps this check conservative.
     for f in &g.files {
         for spec in &f.facts.specifiers {
-            if let Some(Target::Package { name, .. }) = f.target(spec) {
-                used[f.pkg].insert(name.clone());
+            match f.target(spec) {
+                Some(Target::Package { name, .. }) => {
+                    used[f.pkg].insert(name.clone());
+                }
+                // A bare specifier that resolved to a workspace's source still uses
+                // that workspace's package (`"@ws/core": "*"` is used by `import '@ws/core'`).
+                Some(Target::File(_)) if is_bare(spec) => {
+                    used[f.pkg].insert(package_name(spec));
+                }
+                _ => {}
             }
         }
         for d in &f.facts.dynamic {
@@ -163,23 +172,33 @@ pub fn analyze(
             }
         }
     }
-    for f in &g.files {
-        if !is_config_file(&f.rel) {
-            continue;
-        }
-        let Ok(text) = std::fs::read_to_string(root.join(&f.rel)) else {
+    // Config files live next to each package.json. They are not source files, so
+    // the graph does not contain them: read each package folder directly.
+    for (pi, p) in packages.iter().enumerate() {
+        let Ok(entries) = std::fs::read_dir(root.join(&p.dir)) else {
             continue;
         };
-        let pi = f.pkg;
-        for (name, _) in packages[pi].declared_deps() {
-            let quoted = [
-                format!("'{name}'"),
-                format!("\"{name}\""),
-                format!("'{name}/"),
-                format!("\"{name}/"),
-            ];
-            if quoted.iter().any(|q| text.contains(q.as_str())) {
-                used[pi].insert(name);
+        let mut configs: Vec<String> = entries
+            .flatten()
+            .filter(|e| e.file_type().map(|t| t.is_file()).unwrap_or(false))
+            .filter_map(|e| e.file_name().into_string().ok())
+            .filter(|n| is_config_file(n))
+            .collect();
+        configs.sort();
+        for name_file in configs {
+            let Ok(text) = std::fs::read_to_string(root.join(&p.dir).join(&name_file)) else {
+                continue;
+            };
+            for (name, _) in packages[pi].declared_deps() {
+                let quoted = [
+                    format!("'{name}'"),
+                    format!("\"{name}\""),
+                    format!("'{name}/"),
+                    format!("\"{name}/"),
+                ];
+                if quoted.iter().any(|q| text.contains(q.as_str())) {
+                    used[pi].insert(name);
+                }
             }
         }
     }
@@ -249,20 +268,24 @@ pub fn analyze(
         .map(|p| p.declared_deps().into_iter().map(|(n, _)| n).collect())
         .unwrap_or_default();
     for f in &g.files {
-        if !f
-            .resolved
-            .values()
-            .any(|t| matches!(t, Target::Package { .. }))
-            || f.ignored
-        {
+        if f.ignored {
             continue;
         }
         let p = &packages[f.pkg];
         let declared: HashSet<String> = p.declared_deps().into_iter().map(|(n, _)| n).collect();
         for spec in &f.facts.specifiers {
-            let Some(Target::Package { name, .. }) = f.target(spec) else {
-                continue;
+            // A bare import is a package use, whether it resolved to an installed
+            // package or to a workspace's source.
+            let name = match f.target(spec) {
+                Some(Target::Package { name, .. }) => name.clone(),
+                Some(Target::File(_))
+                    if is_bare(spec) && workspace_names.contains(&package_name(spec)) =>
+                {
+                    package_name(spec)
+                }
+                _ => continue,
             };
+            let name = &name;
             if declared.contains(name)
                 || root_declared.contains(name)
                 || workspace_names.contains(name)

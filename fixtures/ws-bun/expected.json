@@ -1,0 +1,17 @@
+{
+  "codes": [
+    "unused-file",
+    "unused-dependency",
+    "unlisted-dependency",
+    "unresolved-import"
+  ],
+  "issues": [
+    {
+      "code": "unused-dependency",
+      "file": "apps/api/package.json",
+      "symbol": "@types/node",
+      "confidence": "medium"
+    }
+  ],
+  "_note": "bun: workspaces as an array. @ws/ui resolves through an exports condition (bun) to src, a workspace source. @types/node is listed but no import of node (its base package) exists. The builtin import node:fs is not a package, so @types/node is unused by the SPEC rule (an @types package counts as used when its base package is used). Reported at medium confidence because node_modules is not installed."
+}

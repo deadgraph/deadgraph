@@ -1,0 +1,22 @@
+{
+  "codes": [
+    "unused-file",
+    "unused-dependency",
+    "unlisted-dependency",
+    "unresolved-import"
+  ],
+  "issues": [
+    {
+      "code": "unused-file",
+      "file": "packages/ignored/index.ts",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-dependency",
+      "file": "packages/cli/package.json",
+      "symbol": "chalk",
+      "confidence": "medium"
+    }
+  ],
+  "_note": "yarn: workspaces as an object with packages and a negated pattern. packages/ignored is not a workspace, so nothing imports it and its file is a true unused-file. lib resolves to build/index.js, mapped back to src/index.ts through outDir build and rootDir src. The cli bin is declared, and cli's src is the entry through bin."
+}

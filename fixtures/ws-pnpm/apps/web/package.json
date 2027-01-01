@@ -1,0 +1,8 @@
+{
+  "name": "web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "test": "vitest" },
+  "dependencies": { "shared-lib": "workspace:*", "zod": "^3.23.0" },
+  "devDependencies": { "vitest": "^2.0.0" }
+}
