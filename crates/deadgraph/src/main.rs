@@ -1,25 +1,31 @@
-//! Thin CLI. All analysis and formatting lives in `deadgraph-core`.
+//! Thin CLI. All analysis and formatting lives in `deadgraph-core`. This file
+//! parses arguments, calls the library, prints, and maps the result to an exit code.
+//! It never prompts, never opens a pager, and never prints a stack trace (SPEC section 11).
 
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use clap::{Parser, Subcommand, ValueEnum};
-use deadgraph_core::{Confidence, Options, analyze, report};
+use clap::{Args, Parser, Subcommand, ValueEnum};
+use deadgraph_core::baseline;
+use deadgraph_core::report::{self, AgentOptions};
+use deadgraph_core::{Code, Confidence, Options, analyze, explain};
 
-#[derive(Debug, Clone, Copy, ValueEnum)]
+#[derive(Debug, Clone, Copy, ValueEnum, PartialEq, Eq)]
 enum Format {
     Text,
     Json,
     Github,
+    Agent,
 }
 
 #[derive(Debug, Parser)]
 #[command(
     name = "deadgraph",
     version,
-    about = "Find dead code in JavaScript and TypeScript projects",
-    args_conflicts_with_subcommands = true
+    about = "Find dead code in JS and TS projects",
+    args_conflicts_with_subcommands = true,
+    disable_help_subcommand = true
 )]
 struct Cli {
     #[command(subcommand)]
@@ -30,9 +36,9 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Print the shortest chain of imports from an entry to each file, or say none exists.
+    /// Import chain from an entry to a file or export.
     Why {
-        /// Project-relative file paths.
+        /// Project-relative file, or file:export.
         #[arg(required = true)]
         targets: Vec<String>,
         /// Project directory.
@@ -41,33 +47,77 @@ enum Command {
         /// Config file, as for the default command.
         #[arg(long)]
         config: Option<PathBuf>,
+        /// Token limit; 0 = none.
+        #[arg(long, value_name = "N", default_value_t = 2000)]
+        max_tokens: usize,
+    },
+    /// Explain an issue code.
+    Explain {
+        /// An issue code such as unused-export.
+        code: String,
+    },
+    /// Write a baseline of current issues.
+    Baseline {
+        /// Project directory.
+        #[arg(long, default_value = ".")]
+        path: PathBuf,
+        /// Config file, as for the default command.
+        #[arg(long)]
+        config: Option<PathBuf>,
+        /// Where to write the baseline. Default: deadgraph-baseline.json in the project.
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
+    /// Agent snippet for AGENTS.md.
+    Init {
+        /// Print the agent snippet to stdout. The file is not changed.
+        #[arg(long)]
+        agent: bool,
     },
 }
 
-#[derive(Debug, clap::Args)]
+#[derive(Debug, Args)]
 struct RunArgs {
-    /// Project directory to analyse.
+    /// Project directory.
     #[arg(default_value = ".")]
     path: PathBuf,
-    /// Output format.
-    #[arg(long, value_enum, default_value = "text")]
-    format: Format,
-    /// Config file. Default: deadgraph.json in the project root, if present.
-    #[arg(long)]
+    /// text, json, github, agent (env DEADGRAPH_FORMAT).
+    #[arg(long, value_enum, value_name = "FMT", hide_possible_values = true)]
+    format: Option<Format>,
+    /// Config file (default: deadgraph.json).
+    #[arg(long, value_name = "FILE")]
     config: Option<PathBuf>,
-    /// Ignore test files and test-only code.
+    /// Ignore test files.
     #[arg(long, conflicts_with = "no_production")]
     production: bool,
-    /// Include test files, overriding the config.
+    /// Include test files.
     #[arg(long = "no-production")]
     no_production: bool,
-    /// Lowest confidence to show: high, medium or low.
-    #[arg(long, value_name = "LEVEL")]
+    /// high, medium or low.
+    #[arg(long, value_name = "LVL")]
     min_confidence: Option<String>,
-    /// Worker threads for parsing.
+    /// Only these codes, comma-separated.
+    #[arg(long, value_name = "CODE")]
+    code: Option<String>,
+    /// Only files matching this glob.
+    #[arg(long, value_name = "GLOB")]
+    file: Option<String>,
+    /// Hide issues in this baseline.
+    #[arg(long, value_name = "FILE")]
+    baseline: Option<PathBuf>,
+    /// Token limit; 0 = none (agent default 2000).
+    #[arg(long, value_name = "N")]
+    max_tokens: Option<usize>,
+    /// Resume after a key from `more=`.
+    #[arg(long, value_name = "KEY")]
+    after: Option<String>,
+    /// Counts per code and folder.
+    #[arg(long)]
+    summary: bool,
+    /// Parse threads.
     #[arg(long, value_name = "N")]
     threads: Option<usize>,
-    /// Always exit 0, even when there are error-level issues.
+    /// Always exit 0.
     #[arg(long)]
     exit_zero: bool,
 }
@@ -79,57 +129,117 @@ fn main() -> ExitCode {
             targets,
             path,
             config,
-        }) => run_why(&path, config, &targets),
+            max_tokens,
+        }) => run_why(&path, config, &targets, max_tokens),
+        Some(Command::Explain { code }) => run_explain(&code),
+        Some(Command::Baseline {
+            path,
+            config,
+            output,
+        }) => run_baseline(&path, config, output),
+        Some(Command::Init { agent }) => run_init(agent),
         None => run_analyze(cli.run),
     }
 }
 
-/// `deadgraph why <file>...`: exit 0 when every target is reachable, 1 when one is not.
-fn run_why(path: &std::path::Path, config: Option<PathBuf>, targets: &[String]) -> ExitCode {
+fn fail(code: u8, message: &str) -> ExitCode {
+    eprintln!("deadgraph: {message}");
+    ExitCode::from(code)
+}
+
+fn write_stdout(text: &str) -> ExitCode {
+    let stdout = std::io::stdout();
+    let mut lock = stdout.lock();
+    if lock.write_all(text.as_bytes()).is_err() {
+        return ExitCode::from(3);
+    }
+    ExitCode::SUCCESS
+}
+
+fn load(path: &Path, config: Option<PathBuf>) -> Result<deadgraph_core::Analysis, ExitCode> {
     let opts = Options {
         root: path.to_path_buf(),
         config,
         ..Default::default()
     };
-    let analysis = match analyze(&opts) {
+    analyze(&opts).map_err(|e| fail(e.exit_code() as u8, &e.to_string()))
+}
+
+/// `deadgraph why`: exit 0 when every target is used or reachable, 1 otherwise.
+/// Each target is one unit; output is cut between targets when the token limit is reached.
+fn run_why(
+    path: &Path,
+    config: Option<PathBuf>,
+    targets: &[String],
+    max_tokens: usize,
+) -> ExitCode {
+    let analysis = match load(path, config) {
         Ok(a) => a,
-        Err(e) => {
-            eprintln!("deadgraph: {e}");
-            return ExitCode::from(e.exit_code() as u8);
-        }
+        Err(code) => return code,
     };
+    // The exit code covers every target, including those cut from the output.
+    let failed = targets.iter().any(|t| !why_block(&analysis, t).ok);
     let mut out = String::new();
-    let mut failed = false;
+    let mut used = 0usize;
+    let mut shown = 0usize;
     for t in targets {
-        // `file:export` asks about one export; a plain path asks about the file.
-        let export = t.rsplit_once(':').filter(|(file, name)| {
-            !name.is_empty() && !name.contains('/') && analysis.index_of(file).is_some()
-        });
-        match export {
-            Some((file, name)) => {
-                let (chain, status) = deadgraph_core::why_export(&analysis, file, name);
-                out.push_str(&format!("{file}:{name}  {}\n", status.as_str()));
-                if let Some(chain) = chain {
-                    push_chain(&mut out, &chain);
-                }
-                if status != deadgraph_core::ExportStatus::Used {
-                    failed = true;
-                }
-            }
-            None => match deadgraph_core::why(&analysis, t) {
-                Some(chain) => {
-                    out.push_str(&format!("{t}\n"));
-                    push_chain(&mut out, &chain);
-                }
-                None => {
-                    failed = true;
-                    out.push_str(&format!("{t}\n  not reachable from any entry\n"));
-                }
-            },
+        let block = why_block(&analysis, t);
+        let cost = report::estimate_tokens(&block.text);
+        // Always show the first target, so that a small limit still makes progress.
+        if max_tokens != 0 && shown > 0 && used + cost > max_tokens {
+            break;
         }
+        used += cost;
+        shown += 1;
+        out.push_str(&block.text);
     }
-    let _ = std::io::stdout().lock().write_all(out.as_bytes());
+    if shown < targets.len() {
+        out.push_str(&format!(
+            "more={} next: {}\n",
+            targets.len() - shown,
+            targets[shown..].join(" ")
+        ));
+    }
+    let code = write_stdout(&out);
+    if code != ExitCode::SUCCESS {
+        return code;
+    }
     ExitCode::from(if failed { 1 } else { 0 })
+}
+
+struct WhyBlock {
+    text: String,
+    ok: bool,
+}
+
+fn why_block(analysis: &deadgraph_core::Analysis, t: &str) -> WhyBlock {
+    let mut out = String::new();
+    // `file:export` asks about one export; a plain path asks about the file.
+    let export = t.rsplit_once(':').filter(|(file, name)| {
+        !name.is_empty() && !name.contains('/') && analysis.index_of(file).is_some()
+    });
+    let ok = match export {
+        Some((file, name)) => {
+            let (chain, status) = deadgraph_core::why_export(analysis, file, name);
+            out.push_str(&format!("{file}:{name}  {}\n", status.as_str()));
+            if let Some(chain) = chain {
+                push_chain(&mut out, &chain);
+            }
+            status == deadgraph_core::ExportStatus::Used
+        }
+        None => match deadgraph_core::why(analysis, t) {
+            Some(chain) => {
+                out.push_str(&format!("{t}\n"));
+                push_chain(&mut out, &chain);
+                true
+            }
+            None => {
+                out.push_str(&format!("{t}\n  not reachable from any entry\n"));
+                false
+            }
+        },
+    };
+    WhyBlock { text: out, ok }
 }
 
 fn push_chain(out: &mut String, chain: &[String]) {
@@ -139,7 +249,67 @@ fn push_chain(out: &mut String, chain: &[String]) {
     }
 }
 
+fn run_explain(code: &str) -> ExitCode {
+    match Code::parse(code) {
+        Some(c) => write_stdout(&format!("{}\n", explain::text(c))),
+        None => fail(
+            2,
+            &format!(
+                "unknown code `{code}`. Codes: {}",
+                Code::ALL
+                    .iter()
+                    .map(|c| c.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        ),
+    }
+}
+
+fn run_baseline(path: &Path, config: Option<PathBuf>, output: Option<PathBuf>) -> ExitCode {
+    let analysis = match load(path, config) {
+        Ok(a) => a,
+        Err(code) => return code,
+    };
+    let visible = report::visible(&analysis);
+    let target = output.unwrap_or_else(|| path.join("deadgraph-baseline.json"));
+    let doc = baseline::document(&visible);
+    if let Err(e) = std::fs::write(&target, doc) {
+        return fail(3, &format!("cannot write {}: {e}", target.display()));
+    }
+    write_stdout(&format!(
+        "wrote {} issue(s) to {}\n",
+        visible.issues.len(),
+        target.display()
+    ))
+}
+
+fn run_init(agent: bool) -> ExitCode {
+    if !agent {
+        return fail(
+            2,
+            "init needs --agent. Writing a config file is not implemented yet.",
+        );
+    }
+    write_stdout(AGENT_SNIPPET)
+}
+
+/// Under 150 tokens. The user pastes it into AGENTS.md or CLAUDE.md. It is never written by the tool.
+const AGENT_SNIPPET: &str = "## Dead code checks\n\
+Run `deadgraph --summary` first, then `deadgraph --format agent`.\n\
+For the next page, pass `--after <key>` from the `more=` line.\n\
+Before you delete a file, run `deadgraph why <file>`. Run the tests after each removal.\n";
+
 fn run_analyze(cli: RunArgs) -> ExitCode {
+    let format = match cli.format {
+        Some(f) => f,
+        None => match std::env::var("DEADGRAPH_FORMAT").ok().as_deref() {
+            Some("agent") => Format::Agent,
+            Some("json") => Format::Json,
+            Some("github") => Format::Github,
+            _ => Format::Text,
+        },
+    };
     let opts = Options {
         root: cli.path.clone(),
         config: cli.config.clone(),
@@ -154,36 +324,86 @@ fn run_analyze(cli: RunArgs) -> ExitCode {
     };
     let mut analysis = match analyze(&opts) {
         Ok(a) => a,
-        Err(e) => {
-            eprintln!("deadgraph: {e}");
-            return ExitCode::from(e.exit_code() as u8);
-        }
+        Err(e) => return fail(e.exit_code() as u8, &e.to_string()),
     };
     if let Some(level) = &cli.min_confidence {
         match Confidence::parse(level) {
             Some(c) => analysis.min_confidence = c,
-            None => {
-                eprintln!("deadgraph: --min-confidence must be high, medium or low");
-                return ExitCode::from(2);
+            None => return fail(2, "--min-confidence must be high, medium or low"),
+        }
+    }
+    let codes: Option<Vec<Code>> = match &cli.code {
+        None => None,
+        Some(list) => {
+            let mut v = Vec::new();
+            for part in list.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+                match Code::parse(part) {
+                    Some(c) => v.push(c),
+                    None => return fail(2, &format!("unknown code `{part}`")),
+                }
+            }
+            Some(v)
+        }
+    };
+    let file_glob = match &cli.file {
+        None => None,
+        Some(g) => match globset::Glob::new(g) {
+            Ok(g) => Some(g.compile_matcher()),
+            Err(e) => return fail(2, &format!("--file: {e}")),
+        },
+    };
+    let baseline_set = match &cli.baseline {
+        None => None,
+        Some(p) => match std::fs::read_to_string(p) {
+            Ok(text) => match baseline::parse(&text) {
+                Ok(set) => Some(set),
+                Err(e) => return fail(2, &e.to_string()),
+            },
+            Err(e) => return fail(2, &format!("--baseline {}: {e}", p.display())),
+        },
+    };
+
+    // Every filter applies before any output. The exit code uses what survives them.
+    let mut visible = report::visible(&analysis);
+    if let Some(set) = &baseline_set {
+        report::apply_baseline(&mut visible, set);
+    }
+    report::filter(&mut visible, codes.as_deref(), file_glob.as_ref());
+
+    for w in &analysis.warnings {
+        // Warnings go to stderr. Agent output keeps them short and counts them on stdout.
+        if format != Format::Agent {
+            match &w.file {
+                Some(f) => eprintln!("warning: {f}: {}", w.message),
+                None => eprintln!("warning: {}", w.message),
             }
         }
     }
-    for w in &analysis.warnings {
-        match &w.file {
-            Some(f) => eprintln!("warning: {f}: {}", w.message),
-            None => eprintln!("warning: {}", w.message),
+
+    let out = if cli.summary {
+        let budget = cli.max_tokens.unwrap_or(report::SUMMARY_TOKENS);
+        report::summary(&visible, budget)
+    } else {
+        match format {
+            Format::Text => report::text(&analysis, &visible),
+            Format::Json => report::json(&analysis, &visible),
+            Format::Github => report::github(&analysis, &visible),
+            Format::Agent => {
+                let max_tokens = cli.max_tokens.unwrap_or(report::DEFAULT_AGENT_TOKENS);
+                report::agent(
+                    &analysis,
+                    &visible,
+                    &AgentOptions {
+                        max_tokens,
+                        after: cli.after.clone(),
+                    },
+                )
+            }
         }
-    }
-    let visible = report::visible(&analysis);
-    let out = match cli.format {
-        Format::Text => report::text(&analysis, &visible),
-        Format::Json => report::json(&analysis, &visible),
-        Format::Github => report::github(&analysis, &visible),
     };
-    let stdout = std::io::stdout();
-    let mut lock = stdout.lock();
-    if lock.write_all(out.as_bytes()).is_err() {
-        return ExitCode::from(3);
+    let code = write_stdout(&out);
+    if code != ExitCode::SUCCESS {
+        return code;
     }
     if cli.exit_zero {
         return ExitCode::SUCCESS;
