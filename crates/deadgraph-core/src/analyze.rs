@@ -246,7 +246,10 @@ fn package_entries(pkg: &Package, files: &BTreeSet<String>) -> Vec<String> {
     for script in pkg.scripts() {
         for tok in script.split_whitespace() {
             let tok = tok.trim_matches(|c| c == '"' || c == '\'');
-            if tok.contains('/') && discover::is_source_file(tok) {
+            // A path with no extension is still a file to run: `node dist/main` runs
+            // dist/main.js. `map_output` checks that a file exists, so a token that names
+            // nothing adds nothing.
+            if tok.contains('/') && !tok.starts_with('-') {
                 raw.push(tok.to_string());
             }
         }

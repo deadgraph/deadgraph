@@ -1,0 +1,7 @@
+{
+  "entries": ["dist/main.js"],
+  "files": ["dist/main.js", "dist/app.js"],
+  "codes": ["unused-file"],
+  "issues": [],
+  "_note": "The start script names dist/main with no extension. Node runs dist/main.js, so it is an entry and app.js is used through it. Before the fix, dist/main.js was reported unused."
+}
