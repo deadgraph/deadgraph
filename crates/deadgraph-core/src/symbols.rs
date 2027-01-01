@@ -4,7 +4,7 @@
 
 use std::collections::{HashSet, VecDeque};
 
-use crate::facts::{ExportKind, ImportName};
+use crate::facts::{DynSpec, ExportKind, ImportName};
 use crate::graph::{Graph, Target};
 
 #[derive(Debug, Default)]
@@ -48,12 +48,41 @@ pub fn compute(g: &Graph, alive: &[bool]) -> Usage {
             continue;
         }
         let facts = &g.files[f].facts;
+        // A static import() returns the module object to its caller, so every
+        // export of the target counts as used (a deliberate choice; see DECISIONS.md).
+        for d in &facts.dynamic {
+            if let DynSpec::Static(s) = &d.spec
+                && let Some(t) = file_target(g, f, s)
+            {
+                queue.push_back(Work::All(t));
+            }
+        }
+        // A prefix dynamic import can load any matching file, so those files export everything used.
+        for &t in &g.files[f].dyn_targets {
+            queue.push_back(Work::All(t));
+        }
         for imp in &facts.imports {
             let Some(t) = file_target(g, f, &imp.from) else {
                 continue;
             };
             match &imp.name {
-                ImportName::Named(name) => queue.push_back(Work::Name(t, name.clone())),
+                ImportName::Named(name) => {
+                    if let Some(x) = namespace_of(g, t, name) {
+                        // `import { ns } from` a file that does `export * as ns`: precise per member.
+                        usage.named.insert((t, name.clone()));
+                        if facts.ns_escaped.contains(&imp.local) {
+                            queue.push_back(Work::All(x));
+                        } else {
+                            for (local, member) in &facts.ns_members {
+                                if local == &imp.local {
+                                    queue.push_back(Work::Name(x, member.clone()));
+                                }
+                            }
+                        }
+                    } else {
+                        queue.push_back(Work::Name(t, name.clone()));
+                    }
+                }
                 ImportName::Default => queue.push_back(Work::Name(t, "default".into())),
                 ImportName::Namespace => {
                     if facts.ns_escaped.contains(&imp.local) {
@@ -150,6 +179,19 @@ pub fn compute(g: &Graph, alive: &[bool]) -> Usage {
         }
     }
     usage
+}
+
+/// If export `name` of file `t` is `export * as name from 'x'`, returns the file of `x`.
+fn namespace_of(g: &Graph, t: usize, name: &str) -> Option<usize> {
+    let e = g.files[t]
+        .facts
+        .exports
+        .iter()
+        .find(|e| e.exported == name)?;
+    match &e.kind {
+        ExportKind::ReNamespace { from } => file_target(g, t, from),
+        _ => None,
+    }
 }
 
 /// `import { a } from 'x'` followed by `export { a }` re-exports `a` from `x`.

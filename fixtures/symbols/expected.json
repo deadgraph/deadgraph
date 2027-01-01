@@ -1,0 +1,126 @@
+{
+  "entries": [
+    "src/index.ts"
+  ],
+  "testEntries": [
+    "src/index.test.ts"
+  ],
+  "codes": [
+    "unused-file",
+    "unused-export",
+    "unnecessary-export",
+    "unused-type-export",
+    "test-only"
+  ],
+  "issues": [
+    {
+      "code": "unused-export",
+      "file": "src/forms/defaults.ts",
+      "symbol": "unusedSibling",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/forms/named.ts",
+      "symbol": "unusedNamed",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/forms/ns.ts",
+      "symbol": "nsUnused",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/forms/side.ts",
+      "symbol": "sideValue",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-type-export",
+      "file": "src/forms/types.ts",
+      "symbol": "UnusedIface",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/exp/rename.ts",
+      "symbol": "otherName",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/exp/leaf.ts",
+      "symbol": "leafB",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/exp/cyc-b.ts",
+      "symbol": "fromB",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/exp/defaults.ts",
+      "symbol": "default",
+      "confidence": "high"
+    },
+    {
+      "code": "unnecessary-export",
+      "file": "src/exp/local.ts",
+      "symbol": "onlyLocal",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-type-export",
+      "file": "src/types/shape.ts",
+      "symbol": "NotUsedShape",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-export",
+      "file": "src/dep-static.ts",
+      "symbol": "unusedFromStaticImport",
+      "confidence": "high"
+    },
+    {
+      "code": "test-only",
+      "file": "src/test-only/helper.ts",
+      "confidence": "high"
+    },
+    {
+      "code": "test-only",
+      "file": "src/test-only/mixed.ts",
+      "symbol": "testUse",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-file",
+      "file": "src/orphan.ts",
+      "confidence": "high"
+    }
+  ],
+  "why": {
+    "src/exp/leaf.ts": [
+      "src/index.ts",
+      "src/exp/barrel.ts",
+      "src/exp/leaf.ts"
+    ],
+    "src/exp/middle.ts": [
+      "src/index.ts",
+      "src/exp/outer.ts",
+      "src/exp/middle.ts"
+    ],
+    "src/orphan.ts": null
+  },
+  "_note": "barrelC and leafC were first expected as unused. index.ts imports barrelC and uses it in its all array, so they are used. That expectation was my mistake, corrected before the feature was written.",
+  "whyExport": {
+    "src/exp/leaf.ts:leafA": "used",
+    "src/exp/leaf.ts:leafB": "unused",
+    "src/test-only/mixed.ts:testUse": "test-only",
+    "src/test-only/mixed.ts:prodUse": "used",
+    "src/exp/leaf.ts:nothing": "not found"
+  }
+}

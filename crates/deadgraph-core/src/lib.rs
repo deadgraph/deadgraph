@@ -27,4 +27,4 @@ pub use analyze::{Analysis, Options, analyze};
 pub use error::Error;
 pub use issue::{Code, Confidence, Issue, Severity};
 pub use report::{Visible, visible};
-pub use why::why;
+pub use why::{ExportStatus, why, why_export};

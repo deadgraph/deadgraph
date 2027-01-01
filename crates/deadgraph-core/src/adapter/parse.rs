@@ -263,6 +263,8 @@ struct Collector<'s> {
     ns_escaped: BTreeSet<String>,
     export_list_spans: Vec<Span>,
     cjs_requires: Vec<(String, u32)>,
+    /// `import('x').Name` in a type position: (specifier, name, offset).
+    type_imports: Vec<(String, Option<String>, u32)>,
     cjs_exports: bool,
     dynamic_lookups: Vec<String>,
     _src: std::marker::PhantomData<&'s ()>,
@@ -326,6 +328,24 @@ impl<'a, 's> Visit<'a> for Collector<'s> {
             }
         }
         walk::walk_call_expression(self, it);
+    }
+
+    fn visit_ts_import_type(&mut self, it: &TSImportType<'a>) {
+        let name = it.qualifier.as_ref().map(|q| {
+            let mut cur = q;
+            loop {
+                match cur {
+                    TSImportTypeQualifier::Identifier(id) => break id.name.to_string(),
+                    TSImportTypeQualifier::QualifiedName(qn) => cur = &qn.left,
+                }
+            }
+        });
+        self.type_imports.push((
+            it.source.value.as_str().unwrap_or_default().to_string(),
+            name,
+            it.span.start,
+        ));
+        walk::walk_ts_import_type(self, it);
     }
 
     fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
@@ -402,11 +422,11 @@ pub fn parse_source(rel: &str, path: &Path, source: &str) -> FileFacts {
 
     // Module record: imports, exports, requested modules.
     let mut ns_locals = HashSet::new();
+    // Every imported local is tracked for static member access and escapes,
+    // so `leafNs.x` on a named import of a namespace re-export can be traced.
     if let Some(m) = &ret.module_record {
         for i in &m.import_entries {
-            if matches!(i.import_name, ImportImportName::NamespaceObject) {
-                ns_locals.insert(i.local_name.name.to_string());
-            }
+            ns_locals.insert(i.local_name.name.to_string());
         }
     }
 
@@ -417,6 +437,7 @@ pub fn parse_source(rel: &str, path: &Path, source: &str) -> FileFacts {
         ns_escaped: BTreeSet::new(),
         export_list_spans: vec![],
         cjs_requires: vec![],
+        type_imports: vec![],
         cjs_exports: false,
         dynamic_lookups: vec![],
         _src: std::marker::PhantomData,
@@ -539,6 +560,22 @@ pub fn parse_source(rel: &str, path: &Path, source: &str) -> FileFacts {
     }
     for (target, _) in &collector.cjs_requires {
         specifiers.insert(target.clone());
+    }
+    // `import('x').Name` in a type position acts like `import { Name } from 'x'`.
+    for (from, name, start) in &collector.type_imports {
+        specifiers.insert(from.clone());
+        if let Some(name) = name {
+            let (line, col) = lines.pos(*start);
+            facts.imports.push(ImportRec {
+                from: from.clone(),
+                name: ImportName::Named(name.clone()),
+                local: String::new(),
+                type_only: true,
+                line,
+                col,
+                end_line: line,
+            });
+        }
     }
     facts.cjs_requires = collector
         .cjs_requires

@@ -47,6 +47,9 @@ pub struct Analysis {
     pub alive_all: Vec<bool>,
     /// BFS parents from all entries, for `why`.
     pub parent: Vec<Option<usize>>,
+    /// Export usage from production entries only, and from all entries.
+    pub usage_prod: symbols::Usage,
+    pub usage_all: symbols::Usage,
     pub min_confidence: Confidence,
     pub production: bool,
     pub nest_active: bool,
@@ -789,6 +792,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         alive_prod,
         alive_all,
         parent,
+        usage_prod,
+        usage_all,
         min_confidence: config.min_confidence,
         production,
         nest_active,

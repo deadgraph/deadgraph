@@ -153,6 +153,18 @@ fn run_fixture(dir: &Path) -> Result<(), String> {
             }
         }
     }
+    if let Some(map) = expected.get("whyExport").and_then(Value::as_object) {
+        for (target, want) in map {
+            let (file, name) = target.rsplit_once(':').unwrap_or((target.as_str(), ""));
+            let (_, status) = deadgraph_core::why_export(&analysis, file, name);
+            if status.as_str() != want.as_str().unwrap_or_default() {
+                errors.push(format!(
+                    "whyExport {target}: got {}, expected {want}",
+                    status.as_str()
+                ));
+            }
+        }
+    }
     if errors.is_empty() {
         Ok(())
     } else {

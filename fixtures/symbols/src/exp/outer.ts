@@ -1,0 +1,1 @@
+export { deepUsed } from './middle';
