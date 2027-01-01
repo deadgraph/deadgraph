@@ -329,7 +329,10 @@ fn registrations(
             Val::Object(props) => {
                 let provide = prop(props, "provide")?;
                 let token = ctx.val_id(fi, provide)?;
-                let always = matches!(provide, Val::Ident(n) if APP_TOKENS.contains(&n.as_str()));
+                // Judged by what the name resolves to, so an alias of APP_GUARD still counts.
+                let always = token
+                    .strip_prefix("x|@nestjs/core|")
+                    .is_some_and(|n| APP_TOKENS.contains(&n));
                 let mut impls = Vec::new();
                 let mut deps = Vec::new();
                 if let Some(v) = prop(props, "useClass").or(prop(props, "useExisting")) {
