@@ -117,7 +117,7 @@ Being listed in `providers` or `exports` is not enough to keep a provider alive.
 
 A dead provider that only a dead provider injects is reported too, and the report names the dead one (`<`). Modules whose provider list is not static (spread, function call, variable) are skipped with a warning. Export checks skip `@Global` modules and library packages.
 
-Not yet: TypeORM, Prisma, and Drizzle conventions (SPEC section 9).
+ORM setups are read for the files they load (SPEC section 9). In `new DataSource({...})` and `TypeOrmModule.forRoot({...})`, a fixed glob string in `entities`, `migrations` or `subscribers` makes the matching files entries. An unused file named `*.entity.*`, `*.migration.*` or `*.subscriber.*`, or `prisma/seed.*`, or `schema.*` in a `drizzle` folder, is low confidence (hidden by default), because its loader is not traced. Setups built in a factory (`forRootAsync`) and computed globs are not read.
 
 ## Configuration
 

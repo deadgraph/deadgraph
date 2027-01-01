@@ -19,6 +19,7 @@ All notable changes to deadgraph are recorded here. The format follows
 - npm packaging, Linux x64 only: launcher, platform package, build script,
   install test. Not published.
 - Benchmarks in `bench/`: token cost and speed against Knip, reproducible.
+- TypeORM-style loaders: fixed globs in `DataSource` and `TypeOrmModule.forRoot` make files entries; unused ORM convention files are low confidence.
 - Warnings for ignore entries that match nothing.
 - `--workspace <name or folder>` limits the report to one package; `--timings`
   prints the time of each analysis step to stderr.
@@ -33,4 +34,4 @@ All notable changes to deadgraph are recorded here. The format follows
 - Windows and macOS runs; platforms other than Linux x64.
 - Publishing to npm (package name and scope are owner items).
 - Task-level benchmark (SPEC section 11): not run.
-- TypeORM, Prisma and Drizzle conventions.
+- TypeORM, Prisma and Drizzle loaders inside `forRootAsync` factories or computed globs.
