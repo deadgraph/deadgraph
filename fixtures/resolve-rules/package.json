@@ -5,7 +5,12 @@
   "main": "src/index.ts",
   "exports": {
     "./self": "./src/self.ts",
-    "./feature/*": "./src/features/*.ts"
+    "./feature/*": "./src/features/*.ts",
+    "./cond": {
+      "types": "./src/cond.ts",
+      "import": "./src/cond.ts",
+      "require": "./src/cond-cjs.ts"
+    }
   },
   "imports": {
     "#internal/*": "./src/internal/*.ts"

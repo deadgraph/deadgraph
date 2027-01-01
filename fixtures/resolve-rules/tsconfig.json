@@ -1,5 +1,5 @@
 {
-  // The child config only extends. paths come from the base, as TypeScript reads them.
+  // Root extends base, which extends common: paths come from the deepest config.
   "extends": "./configs/base.json",
   "include": ["src"],
 }

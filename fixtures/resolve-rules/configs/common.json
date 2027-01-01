@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    /* aliases for the whole project. Two levels below the root config. */
+    "paths": {
+      "@lib/*": ["src/lib/*"],
+      "@base/*": ["src/base/*"],
+      "@shared": ["src/shared/index.ts"],
+    },
+  },
+}

@@ -1,8 +1,10 @@
 {
   "entries": [
+    "src/cond-cjs.ts",
+    "src/cond.ts",
+    "src/features/one.ts",
     "src/index.ts",
-    "src/self.ts",
-    "src/features/one.ts"
+    "src/self.ts"
   ],
   "codes": [
     "unused-file",
@@ -53,5 +55,5 @@
     ],
     "src/dead/d.ts": null
   },
-  "_note": "Phase 2 fixture. Entries include package.json exports (SPEC section 9), including the wildcard ./feature/*. The first version expected only src/index.ts; that was wrong against SPEC section 9, and it was corrected before the feature was written. paths live in configs/base.json, because a child tsconfig's paths replace the base's paths in TypeScript, so defining them in the child would be a wrong fixture."
+  "_note": "Phase 2 fixture. Entries include package.json exports (SPEC section 9), including the wildcard ./feature/*. The first version expected only src/index.ts; that was wrong against SPEC section 9, and it was corrected before the feature was written. paths live in configs/base.json, because a child tsconfig's paths replace the base's paths in TypeScript, so defining them in the child would be a wrong fixture. Also covered: two-level extends (base -> common) and conditional exports: the import condition picks src/cond.ts, so src/cond-cjs.ts (require) is dead. Conditional exports: every target is a public entry, because a CommonJS consumer uses the require branch. So src/cond-cjs.ts is an entry, not a dead file. The first version of this expectation said it was dead; that was wrong under SPEC section 9 and was corrected before the feature was written."
 }
