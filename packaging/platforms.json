@@ -1,0 +1,10 @@
+{
+  "_comment": "Platforms that have a build. Add a platform here only when its binary is built and tested. Pending: linux-arm64, darwin-x64, darwin-arm64, win32-x64, win32-arm64 (see packaging/README.md).",
+  "linux-x64": {
+    "package": "deadgraph-linux-x64",
+    "os": "linux",
+    "cpu": "x64",
+    "triple": "x86_64-unknown-linux-musl",
+    "exe": "deadgraph"
+  }
+}
