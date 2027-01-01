@@ -129,10 +129,29 @@ fn val(e: &Expression) -> Val {
                 other => other.as_expression().map(val).unwrap_or(Val::Other),
             }
         }
+        Expression::NewExpression(n) => Val::Call {
+            callee: dotted(&n.callee).unwrap_or_default(),
+            args: n
+                .arguments
+                .iter()
+                .map(|a| a.as_expression().map(val).unwrap_or(Val::Other))
+                .collect(),
+        },
         Expression::ParenthesizedExpression(p) => val(&p.expression),
         Expression::TSAsExpression(t) => val(&t.expression),
         Expression::TSSatisfiesExpression(t) => val(&t.expression),
         _ => Val::Other,
+    }
+}
+
+/// The text of a string literal, looking through `as`, `satisfies` and parentheses.
+fn string_value(e: &Expression) -> Option<String> {
+    match e {
+        Expression::StringLiteral(s) => Some(jstr(s.value)),
+        Expression::ParenthesizedExpression(p) => string_value(&p.expression),
+        Expression::TSAsExpression(t) => string_value(&t.expression),
+        Expression::TSSatisfiesExpression(t) => string_value(&t.expression),
+        _ => None,
     }
 }
 
@@ -195,7 +214,7 @@ fn class_fact(class: &Class, exported: bool, lines: &Lines) -> ClassFact {
                         lifecycle = true;
                     }
                     for d in &m.decorators {
-                        member_decorators.push(decorator(d).name);
+                        member_decorators.push(decorator(d));
                     }
                 }
             }
@@ -210,7 +229,7 @@ fn class_fact(class: &Class, exported: bool, lines: &Lines) -> ClassFact {
                             token,
                         ));
                     } else {
-                        member_decorators.push(d.name);
+                        member_decorators.push(d);
                     }
                 }
             }
@@ -417,6 +436,26 @@ pub fn parse_source(rel: &str, path: &Path, source: &str) -> FileFacts {
         };
         if let Some(c) = class {
             facts.classes.push(class_fact(c, exported, &lines));
+        }
+    }
+
+    // Top-level string constants, so that `@Inject(CONFIG)` and `{ provide: CONFIG }` match.
+    for stmt in &program.body {
+        let decl = match stmt {
+            Statement::VariableDeclaration(v) => Some(v.as_ref()),
+            Statement::ExportDeclaration(e) => match &e.declaration {
+                Declaration::VariableDeclaration(v) => Some(v.as_ref()),
+                _ => None,
+            },
+            _ => None,
+        };
+        let Some(decl) = decl else { continue };
+        for d in &decl.declarations {
+            if let (Some(name), Some(init)) = (d.id.get_identifier_name(), &d.init)
+                && let Some(text) = string_value(init)
+            {
+                facts.str_consts.push((name.to_string(), text));
+            }
         }
     }
 

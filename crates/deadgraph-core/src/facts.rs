@@ -106,8 +106,8 @@ pub struct ClassFact {
     pub ctor_params: Vec<ParamFact>,
     /// Property injection: `@Inject(token) prop: Type`.
     pub prop_injects: Vec<(Option<String>, Val)>,
-    /// Decorators on methods and properties, other than `@Inject`.
-    pub member_decorators: Vec<String>,
+    /// Decorators on methods and properties, other than `@Inject`, with their arguments.
+    pub member_decorators: Vec<DecoratorFact>,
     /// Has a lifecycle hook such as `onModuleInit`.
     pub lifecycle: bool,
 }
@@ -140,6 +140,8 @@ pub struct FileFacts {
     pub classes: Vec<ClassFact>,
     /// Identifiers passed to `.get(X)`, `.resolve(X)`: used through a runtime lookup.
     pub dynamic_lookups: Vec<String>,
+    /// Top-level `const NAME = 'text'`: `(name, text)`. Used to match injection tokens.
+    pub str_consts: Vec<(String, String)>,
 }
 
 impl FileFacts {
