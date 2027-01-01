@@ -847,8 +847,11 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         if f.entry_prod || f.is_test || f.facts.cjs_exports || f.facts.parse_errors > 0 {
             continue;
         }
+        // Declaration merging (an interface and a namespace with one name) gives two
+        // export facts for one symbol. Report it once, at the first declaration.
+        let mut reported: BTreeSet<&str> = BTreeSet::new();
         for e in &f.facts.exports {
-            if e.suppressed {
+            if e.suppressed || !reported.insert(e.exported.as_str()) {
                 continue;
             }
             if config_ignores_export(&config, &f.rel, &e.exported) {

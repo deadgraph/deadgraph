@@ -1,0 +1,9 @@
+{
+  "entries": ["src/index.ts"],
+  "files": ["src/index.ts", "src/shape.ts"],
+  "codes": ["unused-export", "unnecessary-export", "unused-type-export", "unused-file"],
+  "issues": [
+    { "code": "unused-type-export", "file": "src/shape.ts", "symbol": "Shape", "confidence": "high" }
+  ],
+  "_note": "Shape is one symbol, declared as an interface and a namespace. It is reported once."
+}
