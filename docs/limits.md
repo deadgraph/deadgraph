@@ -68,7 +68,7 @@ NestJS support is a set of rules, not a full model of the framework:
 - TypeORM, Prisma and Drizzle:
   - Fixed glob strings in `new DataSource({...})` and `TypeOrmModule.forRoot({...})`
     are read for `entities`, `migrations` and `subscribers`.
-  - `forRootAsync` setups are not read, and neither are globs computed at run time.
+  - `forRootAsync` is read when its `useFactory` returns an object literal: an arrow with an expression body, or a function or arrow with a block body and a top-level `return`. A factory that builds the object in a variable, or calls a helper, is not read. Globs computed at run time are not read.
   - Unused files named as ORM conventions are `low`. Which file names count for Prisma seed
     and Drizzle schema is a choice made in `crates/deadgraph-core/src/orm.rs`, not taken
     from a spec. Those names may not match your project.

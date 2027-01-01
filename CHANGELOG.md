@@ -50,4 +50,4 @@ All notable changes to deadgraph are recorded here. The format follows
 - Windows and macOS runs; platforms other than Linux x64.
 - Publishing to npm (package name and scope are owner items).
 - Task-level benchmark (SPEC section 11): not run.
-- TypeORM, Prisma and Drizzle loaders inside `forRootAsync` factories or computed globs.
+- TypeORM loaders in a `forRootAsync` factory that builds its object indirectly, and computed globs. Prisma and Drizzle are convention-only.

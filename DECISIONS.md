@@ -188,7 +188,7 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 ## Phase 6 addendum: TypeORM-style loaders (SPEC section 9)
 
 - **Fixed globs are read** from `entities`, `migrations` and `subscribers` in the object given to `new DataSource({...})` and `TypeOrmModule.forRoot({...})`. A string in the array is a glob, relative to the project root, with a leading `./` removed. The files it matches are production entries, so they are not reported.
-- **Not read**: `forRootAsync` (its setup is inside a factory), computed globs such as `__dirname + '/...'`, and a list held in a variable. Classes in the list are ordinary imports and are tracked as such.
+- **Read since the fix in this addendum**: `forRootAsync` when `useFactory` returns an object literal directly (see the `orm-async` fixture). **Not read**: a factory that builds the object indirectly, computed globs such as `__dirname + '/...'`, and a list held in a variable. Classes in the list are ordinary imports and are tracked as such.
 - **Convention names**: `*.entity.*`, `*.migration.*`, `*.subscriber.*`, `prisma/seed.*`, and `schema.*` inside a `drizzle` folder. The SPEC gives the first three names and says Prisma seed and Drizzle schema files follow the same rule. It does not say which file names those are, so the choice above is a guess, and it is easy to change in `src/orm.rs`.
 - **Confidence**: an unused convention file is `low` and is tagged `orm-convention`. It is low whether or not a glob was read, because a glob that matches a file loads it, and a file that no glob matches has an untraced loader. This wins over the dynamic-import medium.
 - **Fixture correction** (`fixtures/orm-typeorm`): the first version of `expected.json` listed `data-source.ts` and `db.module.ts` as entries. Both are imported by `index.ts`, so they are not entries. The expectation was corrected, before any commit of this fixture, and the reason is recorded in its `_note`.
@@ -212,7 +212,7 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 
 - Windows and macOS: not built and not tested here. CI lists them but has not been seen.
 - Platforms other than linux-x64: not built.
-- TypeORM, Prisma and Drizzle loaders inside `forRootAsync` factories or computed globs.
+- TypeORM loaders in a `forRootAsync` factory that builds its object indirectly, and computed globs. Prisma and Drizzle are convention-only.
 - Symbol-level `<` chains in the agent output. Only file-level chains are shown, plus NestJS `related`.
 - Nest issues with an unknown injection are medium, not high.
 - The first commit `21e8910` has a model-name co-author trailer, which the goal forbids. Fixing it needs a history rewrite and force push, so it is an owner decision. Later commits have none.
@@ -232,3 +232,10 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **Fix: declaration merging.** An interface and a namespace with one name gave two issues. The name is now reported once. Fixture `declaration-merge`.
 - **Fix: `.ts` to `.d.ts`.** Fixture `resolve-dts`.
 - **Each fix is mutation-checked:** with the change removed, its fixture fails.
+
+## Phase 8 addendum: forRootAsync (SPEC 9, TypeORM)
+
+- **Read when the factory returns an object literal.** `TypeOrmModule.forRootAsync({ useFactory })` is read for the object its factory returns: an arrow with an expression body, a function or arrow with a block body, or the method form `useFactory() { return {...} }`. The fixed globs in that object are loaded as entries, as in `forRoot`. The object is returned as an owned value from the adapter, so no AST lifetime leaves it.
+- **Not read**: a factory that builds the object in a variable or calls a helper. Its globs are unknown, so the files it might load are not marked. Files that match an ORM convention stay low confidence, and `docs/limits.md` says so.
+- **Found while writing the fixture**: the method form `useFactory() {}` is an `ObjectPropertyKind::MethodProperty`, not an `ObjectProperty`. The first version missed it, and the fixture caught that.
+- **Fixture `orm-async`** has `deadgraph.json` with `minConfidence: low`, so the convention file is visible. Without it the low issue is hidden and the fixture says so. Mutation-checked: without the factory reading, the fixture fails.
