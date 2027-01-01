@@ -1,0 +1,17 @@
+{
+  "entries": ["src/main.ts"],
+  "testEntries": [],
+  "files": [
+    "src/app.module.ts",
+    "src/app.service.ts",
+    "src/jobs/loader.ts",
+    "src/jobs/old-sync.ts",
+    "src/main.ts",
+    "src/mail/legacy-mailer.service.ts",
+    "src/mail/mail.module.ts",
+    "src/mail/template.service.ts",
+    "src/plugins/legacy.ts",
+    "src/plugins/registry.ts",
+    "src/utils/date.ts"
+  ]
+}
