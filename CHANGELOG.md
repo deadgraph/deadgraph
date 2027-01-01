@@ -17,6 +17,7 @@ All notable changes to deadgraph are recorded here. The format follows
 
 ### Added
 
+- Determinism test across thread counts and formats, and a `deny` CI job (`deny.toml`: licenses, advisories, bans, sources).
 - `bench/real-projects.js` and `bench/results/real-projects*`: a check on eight pinned npm packages (six general, two NestJS starters), with a manual review.
 
 - `deadgraph-core` library: config, discovery, parallel parse, resolve, file

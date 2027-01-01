@@ -239,3 +239,10 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **Not read**: a factory that builds the object in a variable or calls a helper. Its globs are unknown, so the files it might load are not marked. Files that match an ORM convention stay low confidence, and `docs/limits.md` says so.
 - **Found while writing the fixture**: the method form `useFactory() {}` is an `ObjectPropertyKind::MethodProperty`, not an `ObjectProperty`. The first version missed it, and the fixture caught that.
 - **Fixture `orm-async`** has `deadgraph.json` with `minConfidence: low`, so the convention file is visible. Without it the low issue is hidden and the fixture says so. Mutation-checked: without the factory reading, the fixture fails.
+
+## Phase 7 and 8 addendum: determinism and dependency checks (SPEC 14)
+
+- **Determinism** (`crates/deadgraph/tests/determinism.rs`): for four fixture projects and four formats (text, json, github, agent), stdout with one thread and with eight threads is byte-identical, and a second eight-thread run matches the first. The test checks that output is not empty, so it cannot pass by printing nothing.
+- **Dependency checks** (`deny.toml`, run with cargo-deny 0.22.3 here): `licenses`, `advisories`, `bans` and `sources` pass. `bans` shows duplicate versions of `smallvec`, `syn`, `windows-link`, `windows-sys` and `hashbrown` as warnings. They come from the dependency tree and are not errors.
+- **License allow list**: MIT, Apache-2.0 (with and without the LLVM exception), Unicode-3.0 and Unlicense, plus Zlib. These are the licenses the tree uses. Only the licenses the tree uses are allowed, so a new dependency with another license fails the check. The project's own license is still unconfirmed (MIT by default).
+- **CI**: a `deny` job in `.github/workflows/ci.yml` runs `cargo deny check` through `EmbarkStudios/cargo-deny-action@v2`. The job has not run on GitHub. The commands were run locally.
