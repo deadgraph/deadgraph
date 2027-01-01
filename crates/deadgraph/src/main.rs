@@ -99,24 +99,44 @@ fn run_why(path: &std::path::Path, config: Option<PathBuf>, targets: &[String]) 
         }
     };
     let mut out = String::new();
-    let mut unreachable = false;
+    let mut failed = false;
     for t in targets {
-        match deadgraph_core::why(&analysis, t) {
-            Some(chain) => {
-                out.push_str(&format!("{t}\n"));
-                for (depth, f) in chain.iter().enumerate() {
-                    let arrow = if depth == 0 { "  entry " } else { "  -> " };
-                    out.push_str(&format!("{arrow}{f}\n"));
+        // `file:export` asks about one export; a plain path asks about the file.
+        let export = t.rsplit_once(':').filter(|(file, name)| {
+            !name.is_empty() && !name.contains('/') && analysis.index_of(file).is_some()
+        });
+        match export {
+            Some((file, name)) => {
+                let (chain, status) = deadgraph_core::why_export(&analysis, file, name);
+                out.push_str(&format!("{file}:{name}  {}\n", status.as_str()));
+                if let Some(chain) = chain {
+                    push_chain(&mut out, &chain);
+                }
+                if status != deadgraph_core::ExportStatus::Used {
+                    failed = true;
                 }
             }
-            None => {
-                unreachable = true;
-                out.push_str(&format!("{t}\n  not reachable from any entry\n"));
-            }
+            None => match deadgraph_core::why(&analysis, t) {
+                Some(chain) => {
+                    out.push_str(&format!("{t}\n"));
+                    push_chain(&mut out, &chain);
+                }
+                None => {
+                    failed = true;
+                    out.push_str(&format!("{t}\n  not reachable from any entry\n"));
+                }
+            },
         }
     }
     let _ = std::io::stdout().lock().write_all(out.as_bytes());
-    ExitCode::from(if unreachable { 1 } else { 0 })
+    ExitCode::from(if failed { 1 } else { 0 })
+}
+
+fn push_chain(out: &mut String, chain: &[String]) {
+    for (depth, f) in chain.iter().enumerate() {
+        let arrow = if depth == 0 { "  entry " } else { "  -> " };
+        out.push_str(&format!("{arrow}{f}\n"));
+    }
 }
 
 fn run_analyze(cli: RunArgs) -> ExitCode {
