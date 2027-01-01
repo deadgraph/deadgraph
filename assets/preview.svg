@@ -5,14 +5,14 @@
   <text x="480" y="25" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Design preview</text>
   <g font-family="ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve">
     <text x="28" y="74" xml:space="preserve"><tspan fill="#7ee787">$ </tspan><tspan fill="#e6edf3">deadgraph</tspan></text>
-    <text x="28" y="126" xml:space="preserve"><tspan fill="#ff7b72">nest-unused-provider</tspan><tspan fill="#8b949e">  2 issues</tspan></text>
-    <text x="28" y="152" xml:space="preserve"><tspan fill="#79c0ff">  src/mail/legacy-mailer.service.ts:8:14</tspan><tspan fill="#e6edf3">   LegacyMailerService</tspan><tspan fill="#7ee787">   high</tspan></text>
-    <text x="28" y="178" xml:space="preserve"><tspan fill="#8b949e">    registered in MailModule, but never injected</tspan></text>
-    <text x="28" y="204" xml:space="preserve"><tspan fill="#79c0ff">  src/mail/template.service.ts:5:14</tspan><tspan fill="#e6edf3">        TemplateService</tspan><tspan fill="#7ee787">       high</tspan></text>
-    <text x="28" y="230" xml:space="preserve"><tspan fill="#8b949e">    only injected by LegacyMailerService, which is unused</tspan></text>
-    <text x="28" y="282" xml:space="preserve"><tspan fill="#ff7b72">unused-export</tspan><tspan fill="#8b949e">  1 issue</tspan></text>
-    <text x="28" y="308" xml:space="preserve"><tspan fill="#79c0ff">  src/utils/date.ts:21:17</tspan><tspan fill="#e6edf3">                  formatLegacyDate</tspan><tspan fill="#7ee787">      high</tspan></text>
-    <text x="28" y="334" xml:space="preserve"><tspan fill="#8b949e">    no references in the project</tspan></text>
+    <text x="28" y="126" xml:space="preserve"><tspan fill="#ff7b72">unused-export</tspan><tspan fill="#8b949e">  2 issues</tspan></text>
+    <text x="28" y="152" xml:space="preserve"><tspan fill="#79c0ff">  src/utils/date.ts:21:17</tspan><tspan fill="#e6edf3">                  formatLegacyDate</tspan><tspan fill="#7ee787">      high</tspan></text>
+    <text x="28" y="178" xml:space="preserve"><tspan fill="#8b949e">    no references in the project</tspan></text>
+    <text x="28" y="204" xml:space="preserve"><tspan fill="#79c0ff">  src/utils/format.ts:8:14</tspan><tspan fill="#e6edf3">                 padLabel</tspan><tspan fill="#7ee787">              high</tspan></text>
+    <text x="28" y="230" xml:space="preserve"><tspan fill="#8b949e">    only used by formatLegacyDate, which is unused</tspan></text>
+    <text x="28" y="282" xml:space="preserve"><tspan fill="#ff7b72">unused-dependency</tspan><tspan fill="#8b949e">  1 issue</tspan></text>
+    <text x="28" y="308" xml:space="preserve"><tspan fill="#79c0ff">  package.json:18:5</tspan><tspan fill="#e6edf3">                        left-pad</tspan><tspan fill="#7ee787">              high</tspan></text>
+    <text x="28" y="334" xml:space="preserve"><tspan fill="#8b949e">    listed in dependencies, but never used</tspan></text>
     <text x="28" y="386" xml:space="preserve"><tspan fill="#ff7b72">unused-file</tspan><tspan fill="#8b949e">  1 issue</tspan></text>
     <text x="28" y="412" xml:space="preserve"><tspan fill="#79c0ff">  src/jobs/old-sync.ts:1:1</tspan><tspan fill="#e6edf3">                 -</tspan><tspan fill="#e3b341">                     medium</tspan></text>
     <text x="28" y="438" xml:space="preserve"><tspan fill="#8b949e">    unreachable, but next to a dynamic import</tspan></text>
