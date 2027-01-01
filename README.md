@@ -1,0 +1,145 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo-light.svg" alt="deadgraph: dead code finder for Node.js and TypeScript" width="440">
+</picture>
+
+**Find the code your project no longer uses.**<br>
+Trace every file, export, and NestJS provider from your entry points, and see exactly why something is dead.
+
+![status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)
+![built with Rust](https://img.shields.io/badge/built%20with-Rust-555)
+![platform: Windows, Linux, macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-555)
+![license: MIT (planned)](https://img.shields.io/badge/license-MIT%20(planned)-97ca00)
+
+[Get started](#get-started) · [Features](#features) · [Issue types](#issue-types) · [NestJS](#nestjs) · [Configuration](#configuration) · [CI](#ci) · [Roadmap](#roadmap)
+
+<img src="assets/preview.svg" alt="Design preview of a deadgraph report listing unused NestJS providers, an unused export, and an unused file" width="960">
+
+<sub>Design preview. The final output may differ.</sub>
+
+</div>
+
+> [!IMPORTANT]
+> deadgraph is in the design stage and **has no usable release yet**. This README describes the planned v1. Nothing has been published to npm.
+
+## Why deadgraph?
+
+Most dead code tools follow imports. In NestJS that misses a whole class of dead code: a provider listed in a module's `providers` array is always imported, so it looks alive even when nothing injects it.
+
+deadgraph is designed to follow dependency injection as well as imports. When a provider is dead, every provider that exists only to serve it is reported too, with the chain of reasons.
+
+## Get started
+
+Once released, deadgraph will be installed from npm as a prebuilt binary, with no `postinstall` download script. The package name is not final, so install instructions will be added with the first release.
+
+Planned commands:
+
+| Command | What it does |
+|---|---|
+| `deadgraph` | Analyze the current directory; no config required |
+| `deadgraph init` | Generate a suggested config from your project |
+| `deadgraph why <file>` | Show the shortest path from an entry point to a file, or say that none exists |
+| `deadgraph why <file:export>` | Do the same for a single export |
+| `deadgraph baseline` | Record existing issues so later runs report only new ones |
+
+## Features
+
+- **Dependency injection aware.** Finds NestJS providers that are registered but never injected.
+- **Real reachability.** Uses mark-and-sweep from your entry points, so dead files that import each other are still found.
+- **Production and test passes.** Separates unused code from code that only tests use.
+- **Confidence levels.** Every issue is `high`, `medium`, or `low`. Low-confidence issues are hidden by default and only counted.
+- **Monorepo support.** Understands npm, pnpm, Yarn, and Bun workspaces, and resolves internal packages to their source.
+- **Output for people and machines.** Text, versioned JSON, and GitHub Actions annotations.
+- **Deterministic.** The same project gives the same report, whatever the thread count.
+
+When there is a trade-off, deadgraph prefers **missing an issue over reporting a false one**.
+
+## Issue types
+
+| Code | Meaning |
+|---|---|
+| `unused-file` | File cannot be reached from any entry point |
+| `unused-export` | Export is not used anywhere, including its own file |
+| `unnecessary-export` | Export is used only in its own file; the `export` keyword can go |
+| `unused-type-export` | Exported type or interface is not used anywhere |
+| `test-only` | Code is used by tests but not by production code |
+| `unused-dependency` | Package is listed in `package.json` but not used |
+| `unlisted-dependency` | Package is imported but not listed in `package.json` |
+| `unresolved-import` | Relative or aliased import has no matching target |
+| `nest-unused-provider` | Provider is registered but never injected |
+| `nest-unused-module-export` | Module exports a provider that no other module uses |
+
+Each issue includes its code, file, line, column, symbol name (when there is one), confidence, and a short reason.
+
+## NestJS
+
+NestJS support turns on automatically when `package.json` contains `@nestjs/core`.
+
+Being listed in a module's `providers` or `exports` is **not** enough to keep a provider alive. It needs a real use, such as:
+
+- Injection through a constructor type, `@Inject`, or the `inject` array of a live factory
+- `useClass` or `useExisting` behind a live token
+- Lookup through `ModuleRef` or `app.get`
+- Use as a guard, interceptor, pipe, or filter, including global tokens such as `APP_GUARD`
+- A lifecycle hook such as `onModuleInit`
+- A decorator the framework calls, such as `@Cron`, `@OnEvent`, `@Processor`, or `@MessagePattern`
+
+Providers with unrecognized decorators are treated as alive. Modules whose provider list cannot be determined statically are skipped with a warning.
+
+## Configuration
+
+Configuration is optional. It will be a single JSON file that allows comments, with a JSON Schema for editor completion, covering:
+
+- Entry points and project scope
+- Ignored files, dependencies, and exports
+- Severity for each issue type: `error`, `warn`, or `off`
+- Framework support on or off
+- Overrides for each workspace
+
+You can also ignore issues with code comments, or mark intentional exports with the JSDoc `@public` tag. Ignore entries that no longer match anything produce a warning.
+
+## CI
+
+Record a baseline once, and CI fails only on **new** dead code. Baseline entries use the issue code, path, and symbol name rather than line numbers, so unrelated edits do not make old issues look new.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | No error-level issues |
+| `1` | Error-level issues found |
+| `2` | Configuration or usage error |
+| `3` | Internal error |
+
+## Limitations
+
+Version 1 will not:
+
+- Delete or modify your code
+- Find unreachable branches or unused local variables; TypeScript and ESLint already do this
+- Analyze runtime behavior or coverage
+- Support Vue, Svelte, Astro, or MDX
+- Load third-party plugins, or config files written in TypeScript
+
+Fully dynamic imports cannot be resolved statically. deadgraph reports them as warnings and lowers the confidence of affected issues.
+
+## Roadmap
+
+- [ ] **Phase 0:** Feasibility study and comparison with existing tools
+- [ ] **Phase 1:** CLI, config loading, file discovery, and test fixtures
+- [ ] **Phase 2:** File graph and import resolution
+- [ ] **Phase 3:** Symbol graph and export analysis
+- [ ] **Phase 4:** Dependencies and monorepos
+- [ ] **Phase 5:** NestJS dependency injection
+- [ ] **Phase 6:** npm packaging for Linux, macOS, and Windows on x64 and arm64
+- [ ] **Phase 7:** Baseline, GitHub annotations, `init`, docs, and benchmarks
+
+The scope may change after the Phase 0 findings.
+
+## Built with
+
+deadgraph will be written in Rust on top of [Oxc](https://oxc.rs), which handles parsing, per-file semantic analysis, and module resolution.
+
+## License
+
+The planned license is MIT. A `LICENSE` file will be added before the first release.
