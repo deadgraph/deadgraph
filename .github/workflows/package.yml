@@ -1,0 +1,48 @@
+name: Package
+
+# Builds the npm tarballs and tests them by installing them into a fresh project.
+# It never publishes. Publishing is a separate step the owner approves (SPEC section 15).
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "packaging/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/package.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package-linux-x64:
+    name: package (linux-x64, static musl)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: x86_64-unknown-linux-musl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Release build
+        run: cargo build --release -p deadgraph --target x86_64-unknown-linux-musl
+      - name: Check the binary is static and executable
+        run: |
+          file target/x86_64-unknown-linux-musl/release/deadgraph | grep -q "static"
+          test -x target/x86_64-unknown-linux-musl/release/deadgraph
+      - name: Build and pack the npm packages
+        run: node packaging/build.js
+      - name: Install the tarballs and test them
+        run: bash packaging/test/install-test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-tarballs-linux-x64
+          path: target/npm/tarballs/*.tgz
+          if-no-files-found: error
+
+  # Pending: darwin-x64, darwin-arm64, win32-x64, win32-arm64, linux-arm64.
+  # Each needs a runner, a platforms.json entry, and a test step before it is added here.
