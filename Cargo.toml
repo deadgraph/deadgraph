@@ -6,3 +6,9 @@ members = ["crates/deadgraph-core", "crates/deadgraph", "spike"]
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
+
+[profile.release]
+# SPEC section 15: LTO and stripped symbols keep the binary small.
+lto = true
+codegen-units = 1
+strip = "symbols"
