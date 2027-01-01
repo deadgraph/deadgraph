@@ -1,0 +1,6 @@
+{
+  "entries": ["src/index.ts"],
+  "files": ["src/index.ts", "src/types.d.ts"],
+  "issues": [],
+  "_note": "The import ./types.ts resolves to types.d.ts, as it does in tsc (checked with --traceResolution). Nothing is unresolved and types.d.ts is used."
+}

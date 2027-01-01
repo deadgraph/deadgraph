@@ -101,6 +101,11 @@ impl Resolve {
                 (".jsx".into(), vec![".tsx".into(), ".jsx".into()]),
                 (".mjs".into(), vec![".mts".into(), ".mjs".into()]),
                 (".cjs".into(), vec![".cts".into(), ".cjs".into()]),
+                // TypeScript resolves `./types.ts` to `types.d.ts` when the .ts file is missing.
+                (
+                    ".ts".into(),
+                    vec![".ts".into(), ".tsx".into(), ".d.ts".into()],
+                ),
             ],
             condition_names: vec![
                 "import".into(),
