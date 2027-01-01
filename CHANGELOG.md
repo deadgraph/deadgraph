@@ -20,6 +20,10 @@ All notable changes to deadgraph are recorded here. The format follows
   install test. Not published.
 - Benchmarks in `bench/`: token cost and speed against Knip, reproducible.
 - TypeORM-style loaders: fixed globs in `DataSource` and `TypeOrmModule.forRoot` make files entries; unused ORM convention files are low confidence.
+- Config: an unknown issue code in `rules` (or in a workspace override) is a configuration error, exit 2.
+- Robustness tests: truncated, garbage and random inputs must not crash or hang.
+- Schema check (`bench/check-schema.js`): `init` output validates against the schema.
+- Documentation pages: configuration, issue codes, CI and baselines, agents, known limits, contributing.
 - Warnings for ignore entries that match nothing.
 - `--workspace <name or folder>` limits the report to one package; `--timings`
   prints the time of each analysis step to stderr.

@@ -200,6 +200,14 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **`--timings`** prints each step's wall-clock time to stderr. The library returns the times in `Analysis::timings`; the CLI prints them. Stdout is unchanged.
 - **Help text** must stay under 600 tokens (SPEC section 10). The test measures bytes / 2, and `--help` is 1199 bytes to fit. Descriptions were shortened to make room.
 
+## Phase 8 addendum: hardening, schema and docs (SPEC 14 and 17)
+
+- **Unknown issue codes are errors.** A misspelled code in `rules`, or in a workspace override, used to be ignored without a word. It is now exit 2 and names the key. The schema lists the codes as the only allowed rule keys, and a test checks the list against `Code::ALL`.
+- **Robustness** (`crates/deadgraph/tests/robustness.rs`): each `.ts` file in `nest-live` is cut at several points and replaced with random bytes, the config and manifests are replaced with malformed text, and a project is filled with random sources. The accepted exit codes are 0, 1 and 2. No panic text, no hang over 60 seconds. The generator has a fixed seed. This does not prove absence of crashes; it is a fixed set of cases.
+- **Schema check** (`bench/check-schema.js`, ajv 8.17.1 pinned): `init` output validates in strict mode, and the schema rejects an unknown key, a bad severity, an unknown code, a bad framework value, a bad confidence and a string entry list.
+- **Precision and speed targets (SPEC 14)** are not verified on real repositories. The speed was measured on synthetic projects; 10,000 files took 736 ms here, under the 2-second target, on a container and not a laptop.
+- **Docs (SPEC 17)** are in `docs/`: config, issue codes, CI and baselines, agents, known limits. Each command and output in them was run against the binary. `CONTRIBUTING.md` was added.
+
 ## Known gaps (not done, and not claimed)
 
 - Windows and macOS: not built and not tested here. CI lists them but has not been seen.

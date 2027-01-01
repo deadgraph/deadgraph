@@ -30,6 +30,10 @@ Limits:
 
 Wall-clock time including process start, median of 5 runs, on synthetic projects of 200, 2,000 and 10,000 files. Run in a container, so the numbers are not from a dedicated machine.
 
+## Schema check
+
+`node bench/check-schema.js [binary]` runs `init` on three projects and validates the output against `schemas/deadgraph.schema.json`. It also checks that the schema rejects several mistakes.
+
 ## 3. Task-level benchmark (not run)
 
 SPEC section 11 asks for the token cost per correctly cleaned item, over a whole task: run the tool, read the output, make the change, and check the result. It needs:
