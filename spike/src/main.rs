@@ -68,7 +68,8 @@ fn main() {
     let source = std::fs::read_to_string(&path).expect("read file");
     let allocator = Allocator::default();
     let source_type = SourceType::from_path(&path).unwrap_or_default();
-    let ret = Parser::new(&allocator, &source, source_type).parse();
+    let options = oxc_parser::ParseOptions { build_module_record: true, ..Default::default() };
+    let ret = Parser::new(&allocator, &source, source_type).with_options(options).parse();
     for e in ret.diagnostics.iter() {
         println!("parse-error: {e}");
     }
