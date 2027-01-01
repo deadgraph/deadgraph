@@ -1,0 +1,1 @@
+{ "name": "published-dist", "version": "1.0.0", "exports": { ".": { "import": "./dist/index.mjs" } }, "main": "./dist/index.mjs" }

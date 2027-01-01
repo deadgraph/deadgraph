@@ -264,6 +264,12 @@ fn package_entries(pkg: &Package, files: &BTreeSet<String>) -> Vec<String> {
             }
             continue;
         }
+        // The file the manifest names is an entry in its own right: it is what a
+        // consumer loads, even when a source file mirrors it (`dist/x.mjs` and `src/x.ts`).
+        let literal = pkg.join(r.trim_start_matches("./"));
+        if files.contains(&literal) {
+            out.insert(literal);
+        }
         if let Some(p) = map_output(pkg, &r, files) {
             out.insert(p);
         }

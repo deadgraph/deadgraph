@@ -1,0 +1,7 @@
+{
+  "entries": ["dist/index.mjs", "src/index.ts"],
+  "files": ["dist/index.mjs", "src/index.ts"],
+  "codes": ["unused-file"],
+  "issues": [],
+  "_note": "package.json names dist/index.mjs, which ships and is loaded by consumers. src/index.ts is the mapped source. Neither is unused. Before the fix the dist file was an unused-file false positive, because dist/ was mapped to src/ and the dist file was never an entry."
+}
