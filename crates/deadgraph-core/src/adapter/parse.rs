@@ -286,7 +286,27 @@ struct Collector<'s> {
     type_imports: Vec<(String, Option<String>, u32)>,
     cjs_exports: bool,
     dynamic_lookups: Vec<String>,
+    orm_configs: Vec<Val>,
     _src: std::marker::PhantomData<&'s ()>,
+}
+
+/// `new DataSource(...)` and `TypeOrmModule.forRoot(...)`: the ORM setup that names
+/// entity, migration and subscriber files.
+fn is_orm_callee(callee: &Expression) -> bool {
+    match callee {
+        Expression::Identifier(id) => id.name.as_str() == "DataSource",
+        Expression::StaticMemberExpression(m) => {
+            matches!(m.property.name.as_str(), "forRoot" | "forRootAsync")
+                && matches!(&m.object, Expression::Identifier(o) if o.name.as_str() == "TypeOrmModule")
+        }
+        _ => false,
+    }
+}
+
+fn config_values(args: &[Argument]) -> Vec<Val> {
+    args.iter()
+        .filter_map(|a| a.as_expression().map(val))
+        .collect()
 }
 
 fn is_require(call: &CallExpression) -> Option<String> {
@@ -346,7 +366,17 @@ impl<'a, 's> Visit<'a> for Collector<'s> {
                 }
             }
         }
+        if is_orm_callee(&it.callee) {
+            self.orm_configs.extend(config_values(&it.arguments));
+        }
         walk::walk_call_expression(self, it);
+    }
+
+    fn visit_new_expression(&mut self, it: &NewExpression<'a>) {
+        if is_orm_callee(&it.callee) {
+            self.orm_configs.extend(config_values(&it.arguments));
+        }
+        walk::walk_new_expression(self, it);
     }
 
     fn visit_ts_import_type(&mut self, it: &TSImportType<'a>) {
@@ -479,6 +509,7 @@ pub fn parse_source(rel: &str, path: &Path, source: &str) -> FileFacts {
         type_imports: vec![],
         cjs_exports: false,
         dynamic_lookups: vec![],
+        orm_configs: vec![],
         _src: std::marker::PhantomData,
     };
     collector.visit_program(program);
@@ -630,6 +661,7 @@ pub fn parse_source(rel: &str, path: &Path, source: &str) -> FileFacts {
     facts.dynamic_lookups = collector.dynamic_lookups.clone();
     facts.dynamic_lookups.sort();
     facts.dynamic_lookups.dedup();
+    facts.orm_configs = collector.orm_configs.clone();
 
     // Local reference counts from oxc_semantic. References inside export
     // lists do not count: `export { a }` is not a use of `a`.

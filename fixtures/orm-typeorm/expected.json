@@ -1,0 +1,24 @@
+{
+  "entries": ["src/index.ts", "src/entities/user.entity.ts", "src/migrations/1700-init.migration.ts", "src/models/account.entity.ts"],
+  "files": [
+    "prisma/seed.ts",
+    "src/data-source.ts",
+    "src/db.module.ts",
+    "src/drizzle/schema.ts",
+    "src/entities/old.entity.ts",
+    "src/entities/user.entity.ts",
+    "src/index.ts",
+    "src/migrations/1700-init.migration.ts",
+    "src/models/account.entity.ts",
+    "src/plain.ts",
+    "src/subscribers/audit.subscriber.ts"
+  ],
+  "issues": [
+    { "code": "unused-file", "file": "src/plain.ts", "confidence": "high" },
+    { "code": "unused-file", "file": "src/entities/old.entity.ts", "confidence": "low" },
+    { "code": "unused-file", "file": "src/subscribers/audit.subscriber.ts", "confidence": "low" },
+    { "code": "unused-file", "file": "src/drizzle/schema.ts", "confidence": "low" },
+    { "code": "unused-file", "file": "prisma/seed.ts", "confidence": "low" }
+  ],
+  "_note": "index.ts is the entry. Files named by a fixed glob in the setup are entries too, so they are not reported. data-source.ts and db.module.ts are imported by index.ts, so they are not entries. Unused files that match an ORM convention are low: the subscriber glob is missing, and the drizzle and prisma files are not loaded by any setup here."
+}

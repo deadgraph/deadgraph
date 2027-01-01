@@ -20,6 +20,7 @@ pub mod issue;
 pub mod jsonc;
 pub mod manifest;
 pub mod nest;
+pub mod orm;
 pub mod report;
 pub mod symbols;
 pub mod why;

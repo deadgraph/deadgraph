@@ -1,0 +1,6 @@
+{
+  "name": "orm-typeorm",
+  "private": true,
+  "main": "src/index.ts",
+  "dependencies": { "typeorm": "^0.3.20", "@nestjs/typeorm": "^10.0.0" }
+}

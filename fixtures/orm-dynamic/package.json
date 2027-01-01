@@ -1,0 +1,6 @@
+{
+  "name": "orm-dynamic",
+  "private": true,
+  "main": "src/index.ts",
+  "dependencies": { "typeorm": "^0.3.20" }
+}

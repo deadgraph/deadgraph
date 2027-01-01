@@ -140,6 +140,8 @@ pub struct FileFacts {
     pub classes: Vec<ClassFact>,
     /// Identifiers passed to `.get(X)`, `.resolve(X)`: used through a runtime lookup.
     pub dynamic_lookups: Vec<String>,
+    /// Arguments of `new DataSource(...)` and `TypeOrmModule.forRoot(...)`, as values.
+    pub orm_configs: Vec<Val>,
     /// Top-level `const NAME = 'text'`: `(name, text)`. Used to match injection tokens.
     pub str_consts: Vec<(String, String)>,
 }

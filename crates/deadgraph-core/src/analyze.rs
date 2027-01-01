@@ -15,7 +15,7 @@ use crate::facts::{DynSpec, ExportKind, FileFacts};
 use crate::graph::{FileNode, Graph, Target};
 use crate::issue::{Code, Confidence, Issue};
 use crate::manifest::{self, Package};
-use crate::{deps, nest, symbols};
+use crate::{deps, nest, orm, symbols};
 
 #[derive(Debug, Clone, Default)]
 pub struct Options {
@@ -683,6 +683,19 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         if nest::detect(&packages) {
             prod_entries.extend(nest::entries(&root, &file_set));
         }
+        // Files that an ORM setup names with a fixed glob are loaded, so they are entries.
+        let orm_globs: Vec<String> = nodes
+            .iter()
+            .flat_map(|n| n.facts.orm_configs.iter().flat_map(orm::fixed_globs))
+            .collect();
+        if !orm_globs.is_empty() {
+            let globs = discover::build_globs(&orm_globs).map_err(Error::Config)?;
+            for f in &file_set {
+                if globs.is_match(f) {
+                    prod_entries.insert(f.clone());
+                }
+            }
+        }
     }
     if !config.file.entry.is_empty() {
         let globs = discover::build_globs(&config.file.entry).map_err(Error::Config)?;
@@ -799,6 +812,12 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
                     issue.confidence = Confidence::Medium;
                     issue.tag = Some("near-dynamic-import");
                     issue.reason = "no entry point reaches this file, and a dynamic import in the same folder cannot be resolved".into();
+                }
+                // An ORM loader that is not traced may still load it. This wins over near_dyn.
+                if orm::is_convention(&f.rel) {
+                    issue.confidence = Confidence::Low;
+                    issue.tag = Some("orm-convention");
+                    issue.reason = "no entry point reaches this file; its name is an ORM convention, and its loader is not traced".into();
                 }
                 issues.push(issue);
             }
