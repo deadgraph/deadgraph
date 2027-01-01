@@ -1,0 +1,57 @@
+{
+  "entries": [
+    "src/index.ts",
+    "src/self.ts",
+    "src/features/one.ts"
+  ],
+  "codes": [
+    "unused-file",
+    "unresolved-import"
+  ],
+  "issues": [
+    {
+      "code": "unresolved-import",
+      "file": "src/index.ts",
+      "symbol": "./lib/missing",
+      "confidence": "high"
+    },
+    {
+      "code": "unresolved-import",
+      "file": "src/index.ts",
+      "symbol": "@lib/missing-alias",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-file",
+      "file": "src/dead/a.ts",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-file",
+      "file": "src/dead/b.ts",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-file",
+      "file": "src/dead/c.ts",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-file",
+      "file": "src/dead/d.ts",
+      "confidence": "high"
+    }
+  ],
+  "why": {
+    "src/lib/alias.ts": [
+      "src/index.ts",
+      "src/lib/alias.ts"
+    ],
+    "src/lib/lazy.ts": [
+      "src/index.ts",
+      "src/lib/lazy.ts"
+    ],
+    "src/dead/d.ts": null
+  },
+  "_note": "Phase 2 fixture. Entries include package.json exports (SPEC section 9), including the wildcard ./feature/*. The first version expected only src/index.ts; that was wrong against SPEC section 9, and it was corrected before the feature was written. paths live in configs/base.json, because a child tsconfig's paths replace the base's paths in TypeScript, so defining them in the child would be a wrong fixture."
+}

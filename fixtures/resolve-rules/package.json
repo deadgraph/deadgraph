@@ -1,0 +1,13 @@
+{
+  "name": "resolve-rules",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "exports": {
+    "./self": "./src/self.ts",
+    "./feature/*": "./src/features/*.ts"
+  },
+  "imports": {
+    "#internal/*": "./src/internal/*.ts"
+  }
+}

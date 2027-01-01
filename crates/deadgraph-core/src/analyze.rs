@@ -180,6 +180,17 @@ fn package_entries(pkg: &Package, files: &BTreeSet<String>) -> Vec<String> {
     }
     let mut out = BTreeSet::new();
     for r in raw {
+        if r.contains('*') {
+            // A wildcard export (`./feature/*` -> `./src/features/*.ts`) exposes every matching file.
+            let pattern = pkg.join(r.trim_start_matches("./"));
+            if let Ok(g) = globset::Glob::new(&pattern) {
+                let m = g.compile_matcher();
+                for f in files.iter().filter(|f| m.is_match(f.as_str())) {
+                    out.insert(f.clone());
+                }
+            }
+            continue;
+        }
         if let Some(p) = map_output(pkg, &r, files) {
             out.insert(p);
         }

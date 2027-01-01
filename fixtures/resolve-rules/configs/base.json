@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "baseUrl": "..",
+    /* aliases, defined once in the base config and extended by the root config */
+    "paths": {
+      "@lib/*": ["src/lib/*"],
+      "@base/*": ["src/base/*"],
+      "@shared": ["src/shared/index.ts"],
+    },
+  },
+}

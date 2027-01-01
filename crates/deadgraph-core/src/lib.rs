@@ -21,8 +21,10 @@ pub mod manifest;
 pub mod nest;
 pub mod report;
 pub mod symbols;
+pub mod why;
 
 pub use analyze::{Analysis, Options, analyze};
 pub use error::Error;
 pub use issue::{Code, Confidence, Issue, Severity};
 pub use report::{Visible, visible};
+pub use why::why;

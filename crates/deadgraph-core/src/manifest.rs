@@ -92,22 +92,52 @@ fn read_json(path: &Path) -> Result<Option<(String, Value)>, Error> {
     }
 }
 
+/// Reads outDir, rootDir and path aliases from a package's tsconfig.json,
+/// following relative `extends` chains. outDir and rootDir are taken as written,
+/// relative to the package dir, even when set in a base config (an assumption, see DECISIONS.md). A child's `paths` replaces the base's
+/// `paths` as a whole, the way TypeScript reads them. Package-name extends
+/// (`"extends": "@tsconfig/node20/..."`) need node_modules and are not followed.
 fn tsconfig_info(dir: &Path) -> (Option<String>, Option<String>, Vec<String>) {
-    let Ok(Some((_, v))) = read_json(&dir.join("tsconfig.json")) else {
-        return (None, None, vec![]);
-    };
-    let co = v.get("compilerOptions");
-    let get = |k: &str| {
-        co.and_then(|c| c.get(k))
-            .and_then(Value::as_str)
-            .map(|s| s.trim_start_matches("./").trim_end_matches('/').to_string())
-    };
-    let aliases = co
-        .and_then(|c| c.get("paths"))
-        .and_then(Value::as_object)
-        .map(|o| o.keys().cloned().collect())
-        .unwrap_or_default();
-    (get("outDir"), get("rootDir"), aliases)
+    let mut out_dir = None;
+    let mut root_dir = None;
+    let mut aliases: Option<Vec<String>> = None;
+    let mut cur = dir.join("tsconfig.json");
+    let mut base_dir = dir.to_path_buf();
+    // Walk from the child outwards: the first value found wins for each key.
+    for _ in 0..16 {
+        let Ok(Some((_, v))) = read_json(&cur) else {
+            break;
+        };
+        let co = v.get("compilerOptions");
+        let get = |k: &str| {
+            co.and_then(|c| c.get(k))
+                .and_then(Value::as_str)
+                .map(|s| s.trim_start_matches("./").trim_end_matches('/').to_string())
+        };
+        if out_dir.is_none() {
+            out_dir = get("outDir");
+        }
+        if root_dir.is_none() {
+            root_dir = get("rootDir");
+        }
+        if aliases.is_none()
+            && let Some(p) = co.and_then(|c| c.get("paths")).and_then(Value::as_object)
+        {
+            aliases = Some(p.keys().cloned().collect());
+        }
+        match v.get("extends").and_then(Value::as_str) {
+            Some(e) if e.starts_with('.') => {
+                let next = base_dir.join(e);
+                base_dir = next
+                    .parent()
+                    .map(Path::to_path_buf)
+                    .unwrap_or_else(|| base_dir.clone());
+                cur = next;
+            }
+            _ => break,
+        }
+    }
+    (out_dir, root_dir, aliases.unwrap_or_default())
 }
 
 /// Reads the root package and every workspace package. Workspaces come from

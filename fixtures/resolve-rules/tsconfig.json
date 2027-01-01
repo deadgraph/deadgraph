@@ -1,0 +1,5 @@
+{
+  // The child config only extends. paths come from the base, as TypeScript reads them.
+  "extends": "./configs/base.json",
+  "include": ["src"],
+}

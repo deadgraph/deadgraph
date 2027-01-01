@@ -70,56 +70,87 @@ fn run_fixture(dir: &Path) -> Result<(), String> {
             ));
         }
     }
-    if let Some(issues) = expected.get("issues").and_then(Value::as_array) {
-        // Expected: {code, file, confidence, symbol?, line?}. Only present keys are compared.
-        let render = |v: &Value| -> String { v.to_string() };
-        let want: BTreeSet<String> = issues.iter().map(render).collect();
-        let mut got: BTreeSet<String> = BTreeSet::new();
-        for i in &analysis.issues {
-            let mut obj = serde_json::Map::new();
-            obj.insert("code".into(), Value::String(i.code.as_str().into()));
-            obj.insert("file".into(), Value::String(i.file.clone()));
-            obj.insert(
-                "confidence".into(),
-                Value::String(i.confidence.as_str().into()),
-            );
-            obj.insert(
-                "symbol".into(),
-                i.symbol.clone().map(Value::String).unwrap_or(Value::Null),
-            );
-            obj.insert("line".into(), Value::from(i.line));
-            // Compare only the keys each expected item uses.
-            let projected: BTreeSet<String> = issues
-                .iter()
-                .filter(|e| e.get("code") == obj.get("code") && e.get("file") == obj.get("file"))
-                .map(|e| {
-                    let mut o = serde_json::Map::new();
-                    for k in e
-                        .as_object()
-                        .map(|m| m.keys().cloned().collect::<Vec<_>>())
-                        .unwrap_or_default()
+    if let Some(items) = expected.get("issues").and_then(Value::as_array) {
+        let codes: Option<BTreeSet<String>> = expected.get("codes").map(strings);
+        let actual: Vec<&deadgraph_core::Issue> = analysis
+            .issues
+            .iter()
+            .filter(|i| codes.as_ref().is_none_or(|c| c.contains(i.code.as_str())))
+            .filter(|i| i.confidence >= analysis.min_confidence)
+            .collect();
+        let mut matched = vec![false; actual.len()];
+        let mut missing = Vec::new();
+        for want in items {
+            let code = want["code"].as_str().unwrap_or_default();
+            let file = want["file"].as_str().unwrap_or_default();
+            let symbol = want.get("symbol").and_then(Value::as_str);
+            let found = actual.iter().enumerate().find(|(k, i)| {
+                !matched[*k]
+                    && i.code.as_str() == code
+                    && i.file == file
+                    && i.symbol.as_deref() == symbol
+            });
+            match found {
+                Some((k, i)) => {
+                    matched[k] = true;
+                    if let Some(conf) = want.get("confidence").and_then(Value::as_str)
+                        && i.confidence.as_str() != conf
                     {
-                        if let Some(v) = obj.get(&k) {
-                            o.insert(k, v.clone());
-                        }
+                        errors.push(format!(
+                            "{code} {file} {symbol:?}: confidence {} expected {conf}",
+                            i.confidence.as_str()
+                        ));
                     }
-                    Value::Object(o).to_string()
-                })
-                .collect();
-            got.extend(projected.into_iter().filter(|p| {
-                // Keep only projections of an issue that matches this analysis issue.
-                let v: Value = serde_json::from_str(p).unwrap();
-                v.get("code").and_then(Value::as_str) == Some(i.code.as_str())
-                    && v.get("file").and_then(Value::as_str) == Some(i.file.as_str())
-            }));
+                    if let Some(line) = want.get("line").and_then(Value::as_u64)
+                        && u64::from(i.line) != line
+                    {
+                        errors.push(format!(
+                            "{code} {file} {symbol:?}: line {} expected {line}",
+                            i.line
+                        ));
+                    }
+                }
+                None => missing.push(format!("{code} {file} {symbol:?}")),
+            }
         }
-        let missing: Vec<&String> = want.iter().filter(|w| !got.contains(*w)).collect();
-        let extra: Vec<&String> = got.iter().filter(|g| !want.contains(*g)).collect();
-        if !missing.is_empty() || !extra.is_empty() {
+        let extra: Vec<String> = actual
+            .iter()
+            .enumerate()
+            .filter(|(k, _)| !matched[*k])
+            .map(|(_, i)| {
+                format!(
+                    "{} {} {:?} {}",
+                    i.code,
+                    i.file,
+                    i.symbol,
+                    i.confidence.as_str()
+                )
+            })
+            .collect();
+        if !missing.is_empty() {
             errors.push(format!(
-                "issues differ:\n  missing (expected, not reported): {missing:#?}\n  extra (reported, not expected): {extra:#?}\n  all reported: {:#?}",
-                analysis.issues.iter().map(|i| format!("{} {} {:?} {}", i.code, i.file, i.symbol, i.confidence.as_str())).collect::<Vec<_>>()
+                "expected but not reported:\n  {}",
+                missing.join("\n  ")
             ));
+        }
+        if !extra.is_empty() {
+            errors.push(format!(
+                "reported but not expected:\n  {}",
+                extra.join("\n  ")
+            ));
+        }
+    }
+    if let Some(why) = expected.get("why").and_then(Value::as_object) {
+        for (target, want) in why {
+            let got = deadgraph_core::why(&analysis, target);
+            let want: Option<Vec<String>> = want.as_array().map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(String::from))
+                    .collect()
+            });
+            if got != want {
+                errors.push(format!("why {target}: got {got:?}, expected {want:?}"));
+            }
         }
     }
     if errors.is_empty() {
