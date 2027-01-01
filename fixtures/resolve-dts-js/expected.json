@@ -1,0 +1,18 @@
+{
+  "entries": [
+    "src/index.d.ts"
+  ],
+  "files": [
+    "src/index.d.ts",
+    "src/errors.d.ts",
+    "src/list.d.cts",
+    "src/helper.js",
+    "src/helper.d.ts"
+  ],
+  "codes": [
+    "unused-file",
+    "unresolved-import"
+  ],
+  "issues": [],
+  "_note": "TypeScript resolves ./errors.js to errors.d.ts and ./list.cjs to list.d.cts when the .js or .cjs file is absent. When helper.js and helper.d.ts both exist, the runtime helper.js is the one reached, so it is not unused."
+}

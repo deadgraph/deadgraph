@@ -94,14 +94,31 @@ impl Resolve {
             .map(|s| s.to_string())
             .collect(),
             extension_alias: vec![
+                // The runtime file comes first, so a `foo.js` that ships beside `foo.d.ts`
+                // keeps the JavaScript alive. The declaration is a fallback for a `.js`
+                // specifier with no JavaScript file (`./errors.js` -> `errors.d.ts`).
                 (
                     ".js".into(),
-                    vec![".ts".into(), ".tsx".into(), ".js".into(), ".jsx".into()],
+                    vec![
+                        ".ts".into(),
+                        ".tsx".into(),
+                        ".js".into(),
+                        ".jsx".into(),
+                        ".d.ts".into(),
+                    ],
                 ),
-                (".jsx".into(), vec![".tsx".into(), ".jsx".into()]),
-                (".mjs".into(), vec![".mts".into(), ".mjs".into()]),
-                (".cjs".into(), vec![".cts".into(), ".cjs".into()]),
-                // TypeScript resolves `./types.ts` to `types.d.ts` when the .ts file is missing.
+                (
+                    ".jsx".into(),
+                    vec![".tsx".into(), ".jsx".into(), ".d.ts".into()],
+                ),
+                (
+                    ".mjs".into(),
+                    vec![".mts".into(), ".mjs".into(), ".d.mts".into()],
+                ),
+                (
+                    ".cjs".into(),
+                    vec![".cts".into(), ".cjs".into(), ".d.cts".into()],
+                ),
                 (
                     ".ts".into(),
                     vec![".ts".into(), ".tsx".into(), ".d.ts".into()],
