@@ -4,6 +4,6 @@ Environment: linux-x64, 4 cores (Intel(R) Xeon(R) Processor @ 2.10GHz), v22.24.0
 
 | files | deadgraph median (min-max) | knip median (min-max) |
 |---|---|---|
-| 200 | 25 ms (23-29) | 242 ms (217-253) |
-| 2000 | 169 ms (166-185) | 305 ms (299-315) |
-| 10000 | 802 ms (727-834) | 534 ms (526-555) |
+| 200 | 22 ms (21-26) | 229 ms (203-241) |
+| 2000 | 160 ms (153-169) | 286 ms (277-303) |
+| 10000 | 757 ms (722-778) | 494 ms (477-540) |
