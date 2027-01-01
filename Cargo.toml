@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/deadgraph-core", "spike"]
+members = ["crates/deadgraph-core", "crates/deadgraph", "spike"]
 
 [workspace.package]
 edition = "2024"

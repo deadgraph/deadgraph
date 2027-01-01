@@ -1,0 +1,16 @@
+[package]
+name = "deadgraph"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "CLI for deadgraph. Thin wrapper over deadgraph-core."
+
+[[bin]]
+name = "deadgraph"
+path = "src/main.rs"
+
+[dependencies]
+deadgraph-core = { path = "../deadgraph-core" }
+clap = { version = "4", features = ["derive"] }

@@ -1,0 +1,9 @@
+{
+  // JSONC: comments and trailing commas are allowed here.
+  "compilerOptions": {
+    "outDir": "dist", /* build output */
+    "rootDir": "src",
+    "module": "nodenext",
+  },
+  "include": ["src"],
+}

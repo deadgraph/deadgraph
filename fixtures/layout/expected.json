@@ -1,0 +1,11 @@
+{
+  "entries": ["eslint.config.mjs", "src/index.ts", ".eslintrc.cjs"],
+  "testEntries": ["src/index.test.ts"],
+  "files": [
+    ".eslintrc.cjs",
+    "eslint.config.mjs",
+    "src/index.test.ts",
+    "src/index.ts",
+    "src/util.ts"
+  ]
+}
