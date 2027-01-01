@@ -1,0 +1,24 @@
+[package]
+name = "deadgraph-core"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Analysis library for deadgraph. Does not print or exit."
+
+[dependencies]
+oxc_allocator = "=0.165.1"
+oxc_ast = "=0.165.1"
+oxc_ast_visit = "=0.165.1"
+oxc_parser = "=0.165.1"
+oxc_semantic = "=0.165.1"
+oxc_span = "=0.165.1"
+oxc_str = "=0.165.1"
+oxc_syntax = "=0.165.1"
+oxc_resolver = "=11.25.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ignore = "0.4"
+globset = "0.4"
+rayon = "1"
