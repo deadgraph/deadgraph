@@ -88,3 +88,27 @@ tokens, which is why the SPEC prefers the CLI over MCP for v1.
    separate format still worth building, or should the effort go into the
    dependency-chain analysis, which no tool has?
 4. Approve continuing to Phase 1 after this review.
+
+## Phase 1 decisions (core library, CLI, fixture harness)
+
+- **Fixture expectation corrected.** Phase 0 said `old-sync.ts` is medium. That contradicted SPEC sections 8 and 9, because the dynamic import that would lower confidence lives in a dead file. The fixture now has a live file with an unresolvable import (`plugins/registry.ts`) and a dead neighbour (`plugins/legacy.ts`), which is the medium case. Details: `fixtures/nest-chain/EXPECTED.md`.
+- **Pinned toolchain.** Rust 1.100.1. `smallvec 2.0.0` needs 1.100, even though Oxc alone needs 1.99.
+- **`with_build_nodes(true)` on the semantic builder.** Without it, `AstNodes::get_node` panics when the reference list is read. Found by the fixture run.
+- **Oxc string values.** `JSStr::as_str()` returns `None` for lone surrogates, so the adapter falls back to `display()`. Property names use the same rule.
+- **Dynamic imports.** A fixed prefix keeps every matching file alive. A fully computed name sets a flag that lowers confidence for dead-code reports in that folder, only when the importing file is alive.
+- **Entries.** Package `main`, `module`, `types`, `bin`, `exports`, script paths, conventional names (`src/main`, `src/index`, `src/server`, `src/app`, `index`), root tool config files, and `entry` from config. A test file is never a production entry.
+- **Dead importers still count.** A dependency used by a dead file is still counted as used. This is conservative: it avoids false "unused dependency" reports, at the cost of missing some real ones.
+- **`unused-file` is reported at file level only.** Dead files do not also get per-export issues.
+- **`.d.ts` files are not reported.** They are treated as declarations, not code.
+- **Exports of entry and test files are not reported.** Files with CJS writes or syntax errors are also skipped for export checks, because their facts are partial.
+- **`test-only` applies only to non-test files** reached only from test entries.
+- **`require` targets count as fully used.** CJS consumers are not traced by name.
+- **Known binaries.** Script binaries are mapped to packages with a table (`KNOWN_BINS`) when `node_modules` is missing. This covers common tools, not all of them. Without `node_modules`, a `medium` confidence is set and the tag `no-node-modules` is added.
+- **Config name** is `deadgraph.json` in the project root.
+- **No attribution trailer.** Commit messages contain no model name, following the goal rule.
+
+## Phase 1 status
+
+- Done: workspace, core library, CLI (`--format text|json|github`, `--config`, `--production`, `--no-production`, `--min-confidence`, `--threads`, `--exit-zero`), fixture harness with exact two-way comparison, CI workflow.
+- Not done: `explain`, `--format agent`, baseline, `init`, monorepo fixtures, NestJS analysis, npm packaging, benchmarks.
+- Not verified: macOS and Windows. The CI matrix includes them, but they have not run.
