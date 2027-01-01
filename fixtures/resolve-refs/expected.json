@@ -1,0 +1,11 @@
+{
+  "entries": ["src/index.ts"],
+  "codes": ["unused-file", "unresolved-import"],
+  "issues": [
+    { "code": "unused-file", "file": "packages/tools/src/unused.ts", "confidence": "high" }
+  ],
+  "why": {
+    "packages/tools/src/util.ts": ["src/index.ts", "packages/tools/src/index.ts", "packages/tools/src/util.ts"],
+    "src/real.ts": ["src/index.ts", "src/real.ts"]
+  }
+}

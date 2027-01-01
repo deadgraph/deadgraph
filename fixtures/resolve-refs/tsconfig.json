@@ -1,0 +1,5 @@
+{
+  // A solution-style root with project references.
+  "files": [],
+  "references": [{ "path": "./packages/tools" }],
+}

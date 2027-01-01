@@ -4,7 +4,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use clap::{Parser, ValueEnum};
+use clap::{Parser, Subcommand, ValueEnum};
 use deadgraph_core::{Confidence, Options, analyze, report};
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -18,9 +18,34 @@ enum Format {
 #[command(
     name = "deadgraph",
     version,
-    about = "Find dead code in JavaScript and TypeScript projects"
+    about = "Find dead code in JavaScript and TypeScript projects",
+    args_conflicts_with_subcommands = true
 )]
 struct Cli {
+    #[command(subcommand)]
+    command: Option<Command>,
+    #[command(flatten)]
+    run: RunArgs,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Print the shortest chain of imports from an entry to each file, or say none exists.
+    Why {
+        /// Project-relative file paths.
+        #[arg(required = true)]
+        targets: Vec<String>,
+        /// Project directory.
+        #[arg(long, default_value = ".")]
+        path: PathBuf,
+        /// Config file, as for the default command.
+        #[arg(long)]
+        config: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, clap::Args)]
+struct RunArgs {
     /// Project directory to analyse.
     #[arg(default_value = ".")]
     path: PathBuf,
@@ -49,6 +74,52 @@ struct Cli {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    match cli.command {
+        Some(Command::Why {
+            targets,
+            path,
+            config,
+        }) => run_why(&path, config, &targets),
+        None => run_analyze(cli.run),
+    }
+}
+
+/// `deadgraph why <file>...`: exit 0 when every target is reachable, 1 when one is not.
+fn run_why(path: &std::path::Path, config: Option<PathBuf>, targets: &[String]) -> ExitCode {
+    let opts = Options {
+        root: path.to_path_buf(),
+        config,
+        ..Default::default()
+    };
+    let analysis = match analyze(&opts) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("deadgraph: {e}");
+            return ExitCode::from(e.exit_code() as u8);
+        }
+    };
+    let mut out = String::new();
+    let mut unreachable = false;
+    for t in targets {
+        match deadgraph_core::why(&analysis, t) {
+            Some(chain) => {
+                out.push_str(&format!("{t}\n"));
+                for (depth, f) in chain.iter().enumerate() {
+                    let arrow = if depth == 0 { "  entry " } else { "  -> " };
+                    out.push_str(&format!("{arrow}{f}\n"));
+                }
+            }
+            None => {
+                unreachable = true;
+                out.push_str(&format!("{t}\n  not reachable from any entry\n"));
+            }
+        }
+    }
+    let _ = std::io::stdout().lock().write_all(out.as_bytes());
+    ExitCode::from(if unreachable { 1 } else { 0 })
+}
+
+fn run_analyze(cli: RunArgs) -> ExitCode {
     let opts = Options {
         root: cli.path.clone(),
         config: cli.config.clone(),
