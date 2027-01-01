@@ -1,0 +1,1351 @@
+{
+  "deadgraph": "deadgraph 0.1.0",
+  "summary": [
+    {
+      "package": "zod@4.6.7",
+      "sourceFiles": 828,
+      "issuesTotal": 235,
+      "highByCode": {
+        "unused-file": 18,
+        "unlisted-dependency": 210,
+        "unnecessary-export": 6,
+        "test-only": 1
+      },
+      "highChecked": 25,
+      "candidateFalsePositives": 24,
+      "candidates": [
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/datetime.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/ZodError.ts",
+            "src/v3/benchmarks/index.ts",
+            "src/v3/tests/string.test.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/discriminatedUnion.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/benchmarks/index.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/index.ts",
+          "symbol": null,
+          "referencedIn": [
+            "compile.cjs",
+            "compile.js",
+            "locales/index.cjs"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/ipv4.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/benchmarks/index.ts",
+            "src/v4/classic/from-json-schema.ts",
+            "src/v4/classic/schemas.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/object.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/benchmarks/index.ts",
+            "src/v3/helpers/util.ts",
+            "src/v3/locales/en.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/primitives.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/benchmarks/index.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/realworld.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/benchmarks/index.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/string.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/ZodError.ts",
+            "src/v3/benchmarks/index.ts",
+            "src/v3/benchmarks/object.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "src/v3/benchmarks/union.ts",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/benchmarks/index.ts",
+            "src/v4/classic/schemas.ts",
+            "src/v4/classic/tests/cyclic-data.test.ts"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/v4/classic/deep-partial.ts",
+          "symbol": "DeepPartial",
+          "referencedIn": [
+            "src/v3/helpers/partialUtil.ts",
+            "src/v3/types.ts",
+            "src/v4/classic/tests/deep-partial.test.ts"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/v4/core/json-schema-generator.ts",
+          "symbol": "EmitParams",
+          "referencedIn": [
+            "src/v4/core/to-json-schema.ts",
+            "v4/core/json-schema-generator.d.cts",
+            "v4/core/json-schema-generator.d.ts"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/v4/core/standard-schema.ts",
+          "symbol": "StandardTypedV1",
+          "referencedIn": [
+            "v4/core/standard-schema.d.cts",
+            "v4/core/standard-schema.d.ts"
+          ]
+        },
+        {
+          "code": "test-only",
+          "file": "src/v4/core/standard-schema.ts",
+          "symbol": "StandardSchemaWithJSON",
+          "referencedIn": [
+            "src/v4/mini/tests/standard-schema.test.ts",
+            "v4/core/standard-schema.d.cts",
+            "v4/core/standard-schema.d.ts"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/v4/core/visit.ts",
+          "symbol": "VisitFn",
+          "referencedIn": [
+            "v4/core/visit.d.cts",
+            "v4/core/visit.d.ts"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/v4/core/visit.ts",
+          "symbol": "VisitHandlers",
+          "referencedIn": [
+            "v4/core/visit.d.cts",
+            "v4/core/visit.d.ts"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/v4/mini/deep-partial.ts",
+          "symbol": "DeepPartial",
+          "referencedIn": [
+            "src/v3/helpers/partialUtil.ts",
+            "src/v3/types.ts",
+            "src/v4/classic/deep-partial.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v3/helpers/enumUtil.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/types.ts",
+            "v3/types.d.cts",
+            "v3/types.d.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v3/helpers/enumUtil.js",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/types.ts",
+            "v3/types.d.cts",
+            "v3/types.d.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v3/helpers/partialUtil.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/types.ts",
+            "v3/types.d.cts",
+            "v3/types.d.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v3/helpers/partialUtil.js",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/types.ts",
+            "v3/types.d.cts",
+            "v3/types.d.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v3/standard-schema.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/tests/standard-schema.test.ts",
+            "src/v3/types.ts",
+            "src/v4/classic/schemas.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v3/standard-schema.js",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/tests/standard-schema.test.ts",
+            "src/v3/types.ts",
+            "src/v4/classic/schemas.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v4/core/standard-schema.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/tests/standard-schema.test.ts",
+            "src/v3/types.ts",
+            "src/v4/classic/schemas.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "v4/core/standard-schema.js",
+          "symbol": null,
+          "referencedIn": [
+            "src/v3/tests/standard-schema.test.ts",
+            "src/v3/types.ts",
+            "src/v4/classic/schemas.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "package": "date-fns@4.4.0",
+      "sourceFiles": 5120,
+      "issuesTotal": 211,
+      "highByCode": {
+        "unused-file": 209,
+        "unlisted-dependency": 1,
+        "unnecessary-export": 1
+      },
+      "highChecked": 210,
+      "candidateFalsePositives": 109,
+      "candidates": [
+        {
+          "code": "unused-file",
+          "file": "_lib/test.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/test.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "_lib/test.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/test.cjs"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.min.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "fp/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "fp/types.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "fp/types.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/af/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ar-DZ/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ar-EG/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ar-MA/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ar-SA/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ar-TN/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ar/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/az/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/be-tarask/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/be/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/bg/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/bn/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/bs/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ca/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ckb/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/cs/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/cy/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/da/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/de-AT/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/de/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/el/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-AU/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-CA/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-GB/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-IE/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-IN/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-NZ/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-US/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/en-ZA/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/eo/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/es/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/et/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/eu/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/fa-IR/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/fi/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/fr-CA/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/fr-CH/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/fr/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/fy/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/gd/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/gl/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/gu/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/he/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/hi/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/hr/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ht/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/hu/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/hy/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/id/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/is/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/it-CH/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/it/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ja-Hira/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ja/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ka/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/kk/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/km/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/kn/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ko/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/lb/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/lt/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/lv/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/mk/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/mn/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ms/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/mt/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/nb/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/nl-BE/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/nl/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/nn/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/oc/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/pl/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/pt-BR/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/pt/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ro/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ru/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/se/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/sk/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/sl/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/sq/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/sr-Latn/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/sr/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/sv/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ta/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/te/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/th/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/tr/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/types.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/types.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/ug/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/uk/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/uz-Cyrl/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/uz/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/vi/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/zh-CN/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/zh-HK/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "locale/zh-TW/cdn.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/cdnPolyfill.cjs",
+            "_lib/cdnPolyfill.js",
+            "cdn.js"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "parse/_lib/Setter.js",
+          "symbol": "Setter",
+          "referencedIn": [
+            "cdn.js",
+            "fp/cdn.js",
+            "parse/_lib/Parser.cjs"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "parse/_lib/types.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "parse/_lib/types.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "types.cjs",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "types.js",
+          "symbol": null,
+          "referencedIn": [
+            "_lib/defaultOptions.d.cts",
+            "_lib/defaultOptions.d.ts",
+            "_lib/format/formatters.d.cts"
+          ]
+        }
+      ]
+    }
+  ]
+}
