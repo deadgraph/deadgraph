@@ -88,6 +88,8 @@ function main() {
   fs.chmodSync(path.join(main, 'bin', 'deadgraph.js'), 0o755);
   fs.copyFileSync(path.join(root, 'packaging', 'npm', 'main', 'README.md'), path.join(main, 'README.md'));
   copyLicence(main);
+  // The config that `deadgraph init` writes points at this file.
+  fs.copyFileSync(path.join(root, 'schemas', 'deadgraph.schema.json'), path.join(main, 'schema.json'));
   writeJson(path.join(main, 'package.json'), {
     name: 'deadgraph',
     version,
@@ -96,7 +98,7 @@ function main() {
     repository,
     keywords: ['dead-code', 'unused', 'unused-exports', 'javascript', 'typescript', 'nestjs', 'lint'],
     bin: { deadgraph: 'bin/deadgraph.js' },
-    files: ['bin/deadgraph.js', 'README.md', 'LICENSE'],
+    files: ['bin/deadgraph.js', 'schema.json', 'README.md', 'LICENSE'],
     engines: { node: '>=18' },
     optionalDependencies,
   });
