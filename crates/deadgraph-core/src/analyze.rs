@@ -634,6 +634,17 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         .filter_map(|p| p.name.clone().map(|n| (n, p.dir.clone())))
         .collect();
 
+    // Files that import each file. For a dead file every importer is dead too,
+    // so they form the `<` relation in the agent format: X is dead only because Y is.
+    let mut importers: Vec<Vec<usize>> = vec![Vec::new(); graph.files.len()];
+    for (i, f) in graph.files.iter().enumerate() {
+        for t in f.resolved.values() {
+            if let Target::File(j) = t {
+                importers[*j].push(i);
+            }
+        }
+    }
+
     for (i, f) in graph.files.iter().enumerate() {
         if f.ignored || f.is_dts {
             continue;
@@ -645,6 +656,20 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
             if let Some(sev) = config.severity(Code::UnusedFile, dir, &pkg_dirs) {
                 let mut issue =
                     Issue::new(Code::UnusedFile, &f.rel, "no entry point reaches this file");
+                let mut names: Vec<&str> = importers[i]
+                    .iter()
+                    .map(|&j| graph.files[j].rel.as_str())
+                    .collect();
+                names.sort_unstable();
+                names.dedup();
+                if !names.is_empty() {
+                    let shown = names.iter().take(3).copied().collect::<Vec<_>>().join(",");
+                    issue.related = Some(if names.len() > 3 {
+                        format!("{shown},+{}", names.len() - 3)
+                    } else {
+                        shown
+                    });
+                }
                 issue.severity = sev;
                 issue.line = 1;
                 issue.col = 1;

@@ -1,0 +1,44 @@
+{
+  "codes": [
+    "unused-file",
+    "unused-export",
+    "unnecessary-export",
+    "unused-type-export",
+    "test-only",
+    "unused-dependency",
+    "unlisted-dependency",
+    "unresolved-import"
+  ],
+  "issues": [
+    {
+      "code": "unused-export",
+      "file": "src/utils/date.ts",
+      "symbol": "formatOther",
+      "confidence": "high",
+      "line": 3
+    },
+    {
+      "code": "unused-export",
+      "file": "src/utils/date.ts",
+      "symbol": "formatLegacyDate",
+      "confidence": "high",
+      "line": 2
+    },
+    {
+      "code": "unused-file",
+      "file": "src/utils/format.ts",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-file",
+      "file": "src/models/old.ts",
+      "confidence": "high"
+    },
+    {
+      "code": "unused-file",
+      "file": "src/jobs-dead.js",
+      "confidence": "high"
+    }
+  ],
+  "_note": "Golden output: expected.agent.txt. Symbol-level X < Y chains (padLabel < formatLegacyDate in SPEC section 11) need a graph of which exports use which imports inside a body. That graph does not exist yet, so only file-level `<` (a dead file imported only by dead files) is produced here."
+}
