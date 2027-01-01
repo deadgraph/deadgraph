@@ -1,6 +1,6 @@
 # Manual review of high-confidence issues on real npm packages
 
-Reviewed by reading the reported code and its references, on the six packages in
+Reviewed by reading the reported code and its references, on the eight packages in
 `real-projects.md`. The mechanical screen is looser than this review: it counts any
 name or file-name match as a candidate, so its candidate count is an upper bound.
 
@@ -79,9 +79,32 @@ TypeScript resolves that, and deadgraph did not. Fixture `resolve-dts-js` covers
 |---|---|---|---|
 | unused-export | 5 | correct | `isNull`, `isString`, `isNumber`, `isBoolean` in `dist/is.js`, and `walker` in `dist/plainer.js`. Each name appears only at its definition in the package. The package's entry, `dist/index.js`, does not re-export them. |
 
+## nest-starter@0.0.1: 1 high issue (NestJS, 20 source files)
+
+| code | count | verdict | reason |
+|---|---|---|---|
+| nest-unused-module-export | 1 | correct | `UserModule` exports `MongooseModule` (`src/user/user.module.ts`). No module that imports `UserModule` injects a model through it. `AuthModule`, which imports `UserModule`, registers the `User` model with its own `MongooseModule.forFeature`, so its `AuthService` does not need the re-export. |
+
+This is a small starter app, not a production repository. It is weak evidence for
+NestJS precision on its own.
+
+## nestjs-starter-kiit@1.1.0: 26 high issues (NestJS, 86 files)
+
+| code | count | verdict | reason |
+|---|---|---|---|
+| unused-file | 26 | correct | Every file is in `dist/`, and the source tree in `src/` is reached from `src/main.ts`. The package ships a second, duplicate build that nothing runs. Its `start:prod` script is `node dist/main`, and `dist/main.js` does not exist. The build that exists is `dist/src/main.js`, which nothing names. |
+
+Before the fix in this commit, the same package had one high `nest-unused-provider`
+on `JwtStrategy`. That was a false positive. A class that extends
+`PassportStrategy(...)` registers itself when it is constructed, and nothing needs to
+inject it. Fixture `nest-passport` covers it, with an ordinary provider as the control.
+
+Also fixed in this commit: a script token with no extension, such as `node dist/main`,
+was ignored, so the file it runs was not an entry. Fixture `script-extensionless`.
+
 ## What this review says about precision
 
-- Of 255 reviewed high issues (excluding unlisted-dependency), every one is correct
+- Of 282 reviewed high issues (excluding unlisted-dependency), every one is correct
   under deadgraph's own definition: the file or export is not reached from the
   package's manifest, or the name is not used. The one case that needs a judgement is
   the next point.
@@ -89,7 +112,8 @@ TypeScript resolves that, and deadgraph did not. Fixture `resolve-dts-js` covers
   category: shipped files that no manifest names (CDN bundles, minified and UMD bundles,
   a production build). Deadgraph reports them correctly by its own rule, but a library's
   users would call them false. They account for 209 of date-fns's 210 checked issues,
-  and for 2 on valibot, 1 on immer and 1 on ts-pattern. On date-fns that is far above
+  and for 2 on valibot, 1 on immer and 1 on ts-pattern. The 26 `dist/` files of the
+  NestJS starter are a duplicate build, which is correct under the same rule. On date-fns that is far above
   the 5% target in SPEC section 14. The target is a starting point, and the SPEC says
   to adjust it after real numbers.
 - Whether shipped-but-unreached files should be `medium` for published libraries is an

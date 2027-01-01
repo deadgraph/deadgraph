@@ -1483,6 +1483,270 @@
           ]
         }
       ]
+    },
+    {
+      "package": "nest-starter@0.0.1",
+      "sourceFiles": 20,
+      "issuesTotal": 13,
+      "highByCode": {
+        "unlisted-dependency": 1,
+        "nest-unused-module-export": 1
+      },
+      "highChecked": 1,
+      "candidateFalsePositives": 1,
+      "candidates": [
+        {
+          "code": "nest-unused-module-export",
+          "file": "src/user/user.module.ts",
+          "symbol": "MongooseModule",
+          "referencedIn": [
+            "src/app.module.ts",
+            "src/auth/auth.module.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "package": "nestjs-starter-kiit@1.1.0",
+      "sourceFiles": 86,
+      "issuesTotal": 64,
+      "highByCode": {
+        "unused-file": 26,
+        "unlisted-dependency": 14
+      },
+      "highChecked": 26,
+      "candidateFalsePositives": 24,
+      "candidates": [
+        {
+          "code": "unused-file",
+          "file": "dist/src/app.controller.js",
+          "symbol": null,
+          "referencedIn": [
+            "src/app.controller.spec.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/app.module.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/scripts/gen-resource.js",
+            "dist/src/main.js",
+            "scripts/gen-resource.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/app.service.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/app.controller.d.ts",
+            "dist/src/app.controller.js",
+            "src/app.controller.spec.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/common/decorators/roles.decorator.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/common/guards/roles.guard.js",
+            "dist/src/modules/user/user.controller.js",
+            "src/common/guards/roles.guard.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/common/guards/roles.guard.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/main.js",
+            "dist/src/modules/user/user.controller.js",
+            "src/main.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/common/interceptors/response.interceptor.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/main.js",
+            "src/main.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/common/middleware/logging.middleware.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/app.module.js",
+            "src/app.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/config/configuration.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/app.module.js",
+            "src/app.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/config/typeorm.config.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/app.module.js",
+            "src/app.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/auth.controller.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.module.js",
+            "src/modules/auth/auth.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/auth.guard.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.controller.js",
+            "dist/src/modules/user/user.controller.js",
+            "src/modules/auth/auth.controller.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/auth.module.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/app.module.js",
+            "src/app.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/auth.service.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.controller.d.ts",
+            "dist/src/modules/auth/auth.controller.js",
+            "dist/src/modules/auth/auth.module.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/dto/forgot-password.dto.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.controller.d.ts",
+            "dist/src/modules/auth/auth.controller.js",
+            "src/modules/auth/auth.controller.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/dto/login.dto.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.controller.d.ts",
+            "dist/src/modules/auth/auth.controller.js",
+            "src/modules/auth/auth.controller.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/dto/reset-password.dto.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.controller.d.ts",
+            "dist/src/modules/auth/auth.controller.js",
+            "src/modules/auth/auth.controller.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/dto/signup.dto.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.controller.d.ts",
+            "dist/src/modules/auth/auth.controller.js",
+            "src/modules/auth/auth.controller.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/auth/jwt.strategy.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.module.js",
+            "src/modules/auth/auth.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/mail/mail.module.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/app.module.js",
+            "src/app.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/mail/mail.service.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.service.d.ts",
+            "dist/src/modules/auth/auth.service.js",
+            "dist/src/modules/mail/mail.module.js"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/mail/queue/mail.processor.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/mail/mail.module.js",
+            "src/modules/mail/mail.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/user/user.controller.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/user/user.module.js",
+            "src/modules/user/user.controller.spec.ts",
+            "src/modules/user/user.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/user/user.module.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/app.module.js",
+            "dist/src/modules/auth/auth.module.js",
+            "src/app.module.ts"
+          ]
+        },
+        {
+          "code": "unused-file",
+          "file": "dist/src/modules/user/user.service.js",
+          "symbol": null,
+          "referencedIn": [
+            "dist/src/modules/auth/auth.service.d.ts",
+            "dist/src/modules/auth/auth.service.js",
+            "dist/src/modules/user/user.controller.d.ts"
+          ]
+        }
+      ]
     }
   ]
 }

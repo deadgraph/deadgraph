@@ -26,6 +26,9 @@ const PACKAGES = [
   { name: 'valibot', version: '1.6.0' },
   { name: 'ts-pattern', version: '5.9.2' },
   { name: 'superjson', version: '2.2.7' },
+  // NestJS starters, the only NestJS packages on the registry that ship .ts source.
+  { name: 'nest-starter', version: '0.0.1' },
+  { name: 'nestjs-starter-kiit', version: '1.1.0' },
 ];
 
 function fetch({ name, version }) {
