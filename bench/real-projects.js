@@ -22,6 +22,10 @@ fs.mkdirSync(results, { recursive: true });
 const PACKAGES = [
   { name: 'zod', version: '4.6.7' },
   { name: 'date-fns', version: '4.4.0' },
+  { name: 'immer', version: '11.2.26' },
+  { name: 'valibot', version: '1.6.0' },
+  { name: 'ts-pattern', version: '5.9.2' },
+  { name: 'superjson', version: '2.2.7' },
 ];
 
 function fetch({ name, version }) {

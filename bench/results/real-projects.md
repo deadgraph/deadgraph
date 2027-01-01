@@ -6,3 +6,7 @@ Each package is published with its source. The check is mechanical: a high-confi
 |---|---|---|---|---|
 | zod@4.6.7 | 828 | unused-file 18, unlisted-dependency 210, unnecessary-export 6, test-only 1 | 25 | 24 |
 | date-fns@4.4.0 | 5120 | unused-file 209, unlisted-dependency 1, unnecessary-export 1 | 210 | 109 |
+| immer@11.2.26 | 24 | unused-file 1, unnecessary-export 6, unused-type-export 3, unused-export 2 | 12 | 5 |
+| valibot@1.6.0 | 6 | unused-file 2 | 2 | 0 |
+| ts-pattern@5.9.2 | 43 | unused-file 1 | 1 | 0 |
+| superjson@2.2.7 | 26 | unused-export 5 | 5 | 5 |

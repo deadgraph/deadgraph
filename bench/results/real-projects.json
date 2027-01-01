@@ -1346,6 +1346,143 @@
           ]
         }
       ]
+    },
+    {
+      "package": "immer@11.2.26",
+      "sourceFiles": 24,
+      "issuesTotal": 31,
+      "highByCode": {
+        "unused-file": 1,
+        "unnecessary-export": 6,
+        "unused-type-export": 3,
+        "unused-export": 2
+      },
+      "highChecked": 12,
+      "candidateFalsePositives": 5,
+      "candidates": [
+        {
+          "code": "unnecessary-export",
+          "file": "src/core/finalize.ts",
+          "symbol": "updateDraftInParent",
+          "referencedIn": [
+            "dist/cjs/immer.cjs.development.js",
+            "dist/immer.legacy-esm.js",
+            "dist/immer.mjs"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/core/finalize.ts",
+          "symbol": "handleValue",
+          "referencedIn": [
+            "dist/cjs/immer.cjs.development.js",
+            "dist/immer.legacy-esm.js",
+            "dist/immer.mjs"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/core/proxy.ts",
+          "symbol": "objectTraps",
+          "referencedIn": [
+            "dist/cjs/immer.cjs.development.js",
+            "dist/immer.legacy-esm.js",
+            "dist/immer.mjs"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/types/types-external.ts",
+          "symbol": "IfAvailable",
+          "referencedIn": [
+            "dist/immer.d.ts"
+          ]
+        },
+        {
+          "code": "unnecessary-export",
+          "file": "src/utils/common.ts",
+          "symbol": "isPlainObject",
+          "referencedIn": [
+            "dist/cjs/immer.cjs.development.js",
+            "dist/immer.legacy-esm.js",
+            "dist/immer.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "package": "valibot@1.6.0",
+      "sourceFiles": 6,
+      "issuesTotal": 13,
+      "highByCode": {
+        "unused-file": 2
+      },
+      "highChecked": 2,
+      "candidateFalsePositives": 0,
+      "candidates": []
+    },
+    {
+      "package": "ts-pattern@5.9.2",
+      "sourceFiles": 43,
+      "issuesTotal": 2,
+      "highByCode": {
+        "unused-file": 1
+      },
+      "highChecked": 1,
+      "candidateFalsePositives": 0,
+      "candidates": []
+    },
+    {
+      "package": "superjson@2.2.7",
+      "sourceFiles": 26,
+      "issuesTotal": 13,
+      "highByCode": {
+        "unused-export": 5
+      },
+      "highChecked": 5,
+      "candidateFalsePositives": 5,
+      "candidates": [
+        {
+          "code": "unused-export",
+          "file": "dist/is.js",
+          "symbol": "isNull",
+          "referencedIn": [
+            "dist/is.d.ts"
+          ]
+        },
+        {
+          "code": "unused-export",
+          "file": "dist/is.js",
+          "symbol": "isString",
+          "referencedIn": [
+            "dist/is.d.ts"
+          ]
+        },
+        {
+          "code": "unused-export",
+          "file": "dist/is.js",
+          "symbol": "isNumber",
+          "referencedIn": [
+            "dist/is.d.ts"
+          ]
+        },
+        {
+          "code": "unused-export",
+          "file": "dist/is.js",
+          "symbol": "isBoolean",
+          "referencedIn": [
+            "dist/is.d.ts"
+          ]
+        },
+        {
+          "code": "unused-export",
+          "file": "dist/plainer.js",
+          "symbol": "walker",
+          "referencedIn": [
+            "dist/plainer.d.ts"
+          ]
+        }
+      ]
     }
   ]
 }
