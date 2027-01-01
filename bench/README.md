@@ -26,6 +26,14 @@ Limits:
 - Knip is run with default settings and no `knip.json`.
 - `actual/est.` is the ratio of real tokens to the internal estimate (bytes / 2, rounded up). Below 1 means the estimate is conservative.
 
+## 1b. Accuracy on known answers (`results/truth.md`)
+
+`gen-truth.js` writes a project whose dead files, exports and dependencies are fixed by construction, with the answer in `truth.json`. `score-truth.js` runs deadgraph and Knip on 6 projects (2 sizes × 3 seeds) and counts precision and recall per category.
+
+Run: `node bench/score-truth.js` (needs `target/debug/deadgraph`).
+
+The result is that both tools score 100% on these patterns, so this benchmark does not tell them apart. It does not measure accuracy on real code.
+
 ## 2. Speed (`results/speed.md`)
 
 Wall-clock time including process start, median of 5 runs, on synthetic projects of 200, 2,000 and 10,000 files. Run in a container, so the numbers are not from a dedicated machine.

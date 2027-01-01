@@ -1,0 +1,451 @@
+{
+  "sizes": [
+    40,
+    200
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "summary": {
+    "deadgraph": {
+      "files": {
+        "tp": 88,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "exports": {
+        "tp": 822,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "deps": {
+        "tp": 18,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    },
+    "knip": {
+      "files": {
+        "tp": 88,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "exports": {
+        "tp": 822,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "deps": {
+        "tp": 18,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "modules": 40,
+      "seed": 1,
+      "kinds": {
+        "reexport-chain": 4,
+        "used-export": 3,
+        "type-only": 4,
+        "renamed": 4,
+        "barrel": 4,
+        "dynamic": 8,
+        "dead-file": 8,
+        "namespace": 5
+      },
+      "truth": {
+        "files": 8,
+        "exports": 40,
+        "deps": 3
+      },
+      "deadgraph": {
+        "files": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 40,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      },
+      "knip": {
+        "files": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 40,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      }
+    },
+    {
+      "modules": 40,
+      "seed": 2,
+      "kinds": {
+        "reexport-chain": 4,
+        "barrel": 5,
+        "type-only": 3,
+        "renamed": 7,
+        "dynamic": 4,
+        "namespace": 4,
+        "used-export": 8,
+        "dead-file": 5
+      },
+      "truth": {
+        "files": 5,
+        "exports": 47,
+        "deps": 3
+      },
+      "deadgraph": {
+        "files": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 47,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      },
+      "knip": {
+        "files": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 47,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      }
+    },
+    {
+      "modules": 40,
+      "seed": 3,
+      "kinds": {
+        "reexport-chain": 7,
+        "used-export": 6,
+        "dynamic": 6,
+        "namespace": 6,
+        "dead-file": 3,
+        "barrel": 5,
+        "type-only": 4,
+        "renamed": 3
+      },
+      "truth": {
+        "files": 3,
+        "exports": 49,
+        "deps": 3
+      },
+      "deadgraph": {
+        "files": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 49,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      },
+      "knip": {
+        "files": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 49,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      }
+    },
+    {
+      "modules": 200,
+      "seed": 1,
+      "kinds": {
+        "reexport-chain": 25,
+        "used-export": 27,
+        "type-only": 20,
+        "renamed": 26,
+        "barrel": 29,
+        "dynamic": 18,
+        "dead-file": 31,
+        "namespace": 24
+      },
+      "truth": {
+        "files": 31,
+        "exports": 220,
+        "deps": 3
+      },
+      "deadgraph": {
+        "files": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 220,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      },
+      "knip": {
+        "files": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 220,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      }
+    },
+    {
+      "modules": 200,
+      "seed": 2,
+      "kinds": {
+        "reexport-chain": 24,
+        "barrel": 29,
+        "type-only": 24,
+        "renamed": 31,
+        "dynamic": 18,
+        "namespace": 24,
+        "used-export": 29,
+        "dead-file": 21
+      },
+      "truth": {
+        "files": 21,
+        "exports": 232,
+        "deps": 3
+      },
+      "deadgraph": {
+        "files": {
+          "tp": 21,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 232,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      },
+      "knip": {
+        "files": {
+          "tp": 21,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 232,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      }
+    },
+    {
+      "modules": 200,
+      "seed": 3,
+      "kinds": {
+        "reexport-chain": 25,
+        "used-export": 25,
+        "dynamic": 26,
+        "namespace": 29,
+        "dead-file": 20,
+        "barrel": 24,
+        "type-only": 27,
+        "renamed": 24
+      },
+      "truth": {
+        "files": 20,
+        "exports": 234,
+        "deps": 3
+      },
+      "deadgraph": {
+        "files": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 234,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      },
+      "knip": {
+        "files": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "exports": {
+          "tp": 234,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "deps": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      }
+    }
+  ]
+}
