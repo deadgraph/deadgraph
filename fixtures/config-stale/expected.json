@@ -1,0 +1,9 @@
+{
+  "entries": ["src/index.ts"],
+  "files": ["src/index.ts"],
+  "warnings": [
+    "ignore pattern \"src/missing/**\" matches no file",
+    "ignoreExports pattern \"src/gone.ts\" matches no file",
+    "ignoreDependencies entry \"left-pad\" is not a dependency"
+  ]
+}

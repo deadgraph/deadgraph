@@ -428,6 +428,47 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
 
     // 4. File nodes.
     let mut warnings: Vec<Warning> = Vec::new();
+
+    // Ignore entries that match nothing are probably stale. Say so, so that they get fixed.
+    for pat in &config.file.ignore {
+        let one = discover::build_globs(std::slice::from_ref(pat)).map_err(Error::Config)?;
+        if !files.iter().any(|f| one.is_match(f)) {
+            warnings.push(Warning {
+                file: None,
+                message: format!("ignore pattern {pat:?} matches no file"),
+            });
+        }
+    }
+    for glob in config.file.ignore_exports.keys() {
+        let one = discover::build_globs(std::slice::from_ref(glob)).map_err(Error::Config)?;
+        if !files.iter().any(|f| one.is_match(f)) {
+            warnings.push(Warning {
+                file: None,
+                message: format!("ignoreExports pattern {glob:?} matches no file"),
+            });
+        }
+    }
+    for name in &config.file.ignore_dependencies {
+        let declared = packages.iter().any(|p| {
+            [
+                "dependencies",
+                "devDependencies",
+                "peerDependencies",
+                "optionalDependencies",
+            ]
+            .iter()
+            .any(|k| p.json.get(*k).and_then(|v| v.get(name.as_str())).is_some())
+        });
+        if !declared {
+            warnings.push(Warning {
+                file: None,
+                message: format!(
+                    "ignoreDependencies entry {name:?} is not a dependency of any package"
+                ),
+            });
+        }
+    }
+
     let mut nodes: Vec<FileNode> = Vec::with_capacity(files.len());
     for (rel, f) in files.iter().zip(facts) {
         if let Some(err) = &f.read_error {

@@ -1,0 +1,6 @@
+{
+  // Each of these matches nothing, so each one is a warning.
+  "ignore": ["src/missing/**", "src/index.ts"],
+  "ignoreDependencies": ["left-pad"],
+  "ignoreExports": { "src/gone.ts": ["x"] }
+}
