@@ -1,0 +1,52 @@
+{
+  "env": {
+    "node": "v22.24.0",
+    "deadgraph": "deadgraph 0.1.0",
+    "knip": "6.59.0",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "platform": "linux-x64",
+    "runs": 5
+  },
+  "rows": [
+    {
+      "files": 200,
+      "deadgraph": {
+        "medianMs": 25,
+        "minMs": 23,
+        "maxMs": 29
+      },
+      "knip": {
+        "medianMs": 242,
+        "minMs": 217,
+        "maxMs": 253
+      }
+    },
+    {
+      "files": 2000,
+      "deadgraph": {
+        "medianMs": 169,
+        "minMs": 166,
+        "maxMs": 185
+      },
+      "knip": {
+        "medianMs": 305,
+        "minMs": 299,
+        "maxMs": 315
+      }
+    },
+    {
+      "files": 10000,
+      "deadgraph": {
+        "medianMs": 802,
+        "minMs": 727,
+        "maxMs": 834
+      },
+      "knip": {
+        "medianMs": 534,
+        "minMs": 526,
+        "maxMs": 555
+      }
+    }
+  ]
+}

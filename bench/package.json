@@ -1,0 +1,9 @@
+{
+  "name": "deadgraph-bench",
+  "private": true,
+  "description": "Benchmarks for deadgraph. Versions are pinned so results can be reproduced.",
+  "devDependencies": {
+    "gpt-tokenizer": "4.1.2",
+    "knip": "6.59.0"
+  }
+}
