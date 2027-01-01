@@ -252,6 +252,13 @@ fn class_fact(class: &Class, exported: bool, lines: &Lines) -> ClassFact {
         prop_injects,
         member_decorators,
         lifecycle,
+        extends_call: class.heritage.as_ref().and_then(|h| match &h.expression {
+            Expression::CallExpression(call) => match &call.callee {
+                Expression::Identifier(id) => Some(id.name.to_string()),
+                _ => None,
+            },
+            _ => None,
+        }),
     }
 }
 

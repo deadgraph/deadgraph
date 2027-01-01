@@ -110,6 +110,8 @@ pub struct ClassFact {
     pub member_decorators: Vec<DecoratorFact>,
     /// Has a lifecycle hook such as `onModuleInit`.
     pub lifecycle: bool,
+    /// Local name of the call in the heritage clause, as in `class X extends F(Y)`.
+    pub extends_call: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

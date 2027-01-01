@@ -1,0 +1,9 @@
+{
+  "entries": ["src/main.ts"],
+  "files": ["src/main.ts", "src/app.module.ts", "src/jwt.strategy.ts", "src/plain.ts"],
+  "codes": ["nest-unused-provider"],
+  "issues": [
+    { "code": "nest-unused-provider", "file": "src/plain.ts", "symbol": "PlainDead", "confidence": "high" }
+  ],
+  "_note": "JwtStrategy extends PassportStrategy(...) and is registered by its constructor, so it is live without an injection. PlainDead is the control and is reported."
+}

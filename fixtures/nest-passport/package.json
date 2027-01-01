@@ -1,0 +1,1 @@
+{ "name": "nest-passport", "private": true, "dependencies": { "@nestjs/common": "*", "@nestjs/core": "*", "@nestjs/passport": "*" } }

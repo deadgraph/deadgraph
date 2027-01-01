@@ -25,6 +25,8 @@ use crate::manifest::Package;
 
 /// Class decorators that do not make a class alive by themselves.
 const NEUTRAL_CLASS_DECORATORS: [&str; 3] = ["Injectable", "Module", "Global"];
+/// Base classes whose subclasses register themselves when constructed (`extends PassportStrategy(...)`).
+const SELF_REGISTERING_BASES: [&str; 1] = ["PassportStrategy"];
 /// Decorators whose arguments are classes the framework instantiates.
 const USE_DECORATORS: [&str; 4] = ["UseGuards", "UseInterceptors", "UsePipes", "UseFilters"];
 /// Global providers that the framework always instantiates.
@@ -486,11 +488,16 @@ pub fn analyze(g: &Graph, alive: &[bool], packages: &[Package], config: &Config)
             uncertain = true;
         }
         injections.insert(id.clone(), inj);
+        // A class that extends a registering base is live without an injection: it
+        // registers itself when it is constructed, as a Passport strategy does.
         let class_roots = c.lifecycle
             || c.decorators
                 .iter()
                 .any(|d| !NEUTRAL_CLASS_DECORATORS.contains(&d.name.as_str()))
-            || !c.member_decorators.is_empty();
+            || !c.member_decorators.is_empty()
+            || c.extends_call
+                .as_deref()
+                .is_some_and(|b| SELF_REGISTERING_BASES.contains(&b));
         if class_roots {
             root_live.insert(id.clone());
         }
