@@ -9,12 +9,26 @@ All notable changes to deadgraph are recorded here. The format follows
 
 - `deadgraph-core` library: config, discovery, parallel parse, resolve, file
   graph, two-pass mark-and-sweep, symbol usage, dependency checks.
-- `deadgraph` CLI with text, JSON and GitHub annotation output.
-- Fixture harness (`crates/deadgraph-core/tests/fixtures.rs`) with fixtures
-  `nest-chain` and `layout`.
-- CI workflow: fmt, clippy with `-D warnings`, tests on Linux, macOS and Windows.
+- Agent output (`--format agent`): grouped, line-ranged, token-bounded, paged
+  with `--after`; `--summary`; escaping of names.
+- `deadgraph why <file>` and `why <file:export>`; `explain <code>`; `baseline`.
+- NestJS analysis from `@nestjs/core`: provider liveness, module export checks,
+  `nest-cli.json` entries.
+- `deadgraph init` (`--force`, `--agent`) and `schemas/deadgraph.schema.json`.
+- GitHub Actions annotations (`--format github`).
+- npm packaging, Linux x64 only: launcher, platform package, build script,
+  install test. Not published.
+- Benchmarks in `bench/`: token cost and speed against Knip, reproducible.
+- Warnings for ignore entries that match nothing.
+- Fixture harness with fixtures for resolution, symbols, dependencies, agent
+  format, NestJS and monorepos.
+- CI workflow: fmt, clippy with `-D warnings`, tests on Linux, macOS and
+  Windows (macOS and Windows not yet seen).
+- MIT licence text (copyright holder to be confirmed by the owner).
 
 ### Not yet
 
-- Agent output format, `explain`, baselines, `init`, NestJS analysis, monorepo
-  fixtures, npm packaging, benchmarks.
+- Windows and macOS runs; platforms other than Linux x64.
+- Publishing to npm (package name and scope are owner items).
+- Task-level benchmark (SPEC section 11): not run.
+- TypeORM, Prisma and Drizzle conventions; `--workspace`, `--timings`.

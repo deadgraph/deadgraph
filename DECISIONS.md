@@ -2,8 +2,10 @@
 
 ## Phase 0: feasibility (report for the project owner)
 
-Status: **stopped after Phase 0, as the SPEC requires.** Waiting for the owner
-to confirm the scope and package name before Phase 1.
+Status: the Phase 0 stop was superseded. The owner's goal asked for all of
+SPEC Phases 0–8 to be implemented in order. Phases 1–8 are below. The open
+questions in this section were answered by the goal or remain owner items in
+the final status table.
 
 ### Toolchain and dependencies
 
@@ -112,3 +114,85 @@ tokens, which is why the SPEC prefers the CLI over MCP for v1.
 - Done: workspace, core library, CLI (`--format text|json|github`, `--config`, `--production`, `--no-production`, `--min-confidence`, `--threads`, `--exit-zero`), fixture harness with exact two-way comparison, CI workflow.
 - Not done: `explain`, `--format agent`, baseline, `init`, monorepo fixtures, NestJS analysis, npm packaging, benchmarks.
 - Not verified: macOS and Windows. The CI matrix includes them, but they have not run.
+
+## Phase 2: file graph and import resolution
+
+- **Static `import()` makes its target fully used.** A literal dynamic import keeps the target alive. Its name is not traced.
+- **Prefix dynamic import keeps matching files alive.** A template or concatenated prefix keeps every file under that prefix. Those files are not reported as unused.
+- **`.d.ts` files are not reported** (see Phase 1).
+- **Resolution** uses `oxc_resolver` with tsconfig `paths`, `extends` chains (including from installed packages), wildcard and conditional `exports`, and workspace packages resolved to their source.
+- **Unresolved imports** are reported as `unresolved-import`.
+
+## Phase 3: symbol graph and export analysis
+
+- **`export * as ns` is traced per member.** Each member used through the namespace counts; unused members are reported.
+- **Barrels**: re-exports are followed to the defining file. A re-export that nothing uses is reported at the barrel.
+- **CJS**: `module.exports` and `exports.x =` writes make the file's exports partially known. Consumers that use `require` keep the whole target used; their names are not traced.
+- **Files with CJS writes or syntax errors** skip export checks, because their facts are partial. A warning names the file when the problem is a syntax error.
+- **`unnecessary-export`** is reported for an export used only in its own file.
+- **`unused-type-export`** covers exported types and interfaces.
+- **Entry and test files** have their exports exempt.
+- **All exports, `bin` and `main` targets** are entries.
+- **`test-only`** is reported only for non-test files reached only from test entries.
+
+## Phase 4: dependencies and monorepos
+
+- **Workspace imports count as use** of the workspace package, not as unlisted dependencies.
+- **Dependency used only by a dead file still counts as used.** This is conservative (see Phase 1).
+- **`ignoreDependencies`** marks a package as used. A name that matches no dependency produces a warning (see the stale-ignore warning in Phase 8).
+- **Without `node_modules`**, script binaries are mapped to packages with the `KNOWN_BINS` table, and confidence is medium with the tag `no-node-modules`. The table covers common tools only.
+- **`.prettierrc.json` and similar configs** are read per package, so each workspace uses its own.
+- **`outDir` and `rootDir`** are taken relative to the package directory. This is an assumption; a monorepo with an unusual layout may need an `entry` in config.
+
+## Phase 5: agent interface
+
+- **Format** is `deadgraph/1`: a header with counts, then groups by `code confidence [tag]`. File lines are `range symbol [< related]`, joined by ` ;`. `warnings=N` and, when cut, `more=N next: --after <key>` follow.
+- **Token estimate** is bytes / 2, rounded up. The default budget is 2000, and `--summary` is 200. The estimate is conservative on the benchmark inputs (see `bench/results/tokens.md`), so the budget leaves room.
+- **Escaping**: file and symbol names are escaped (newline, control characters) so a name cannot forge a line. Tested with a hostile file name.
+- **Determinism**: output is byte-identical across thread counts. A golden file covers it.
+- **Paging** re-joins to the full report (tested at issue level).
+- **`--help` and `explain` stay under 600 tokens**, checked by test.
+- **`init --agent`** prints a snippet of under 150 tokens and writes nothing.
+
+## Phase 6: NestJS
+
+Liveness of providers is computed from facts, not from registration alone (SPEC section 9).
+
+- **Identities**: class `c|<file>|<Name>`, token constant `t|<file>|<NAME>`, string constant `s|<text>`, package import `x|<pkg>|<name>`.
+- **Roots**: lifecycle hooks; class or member decorators that are not neutral (neutral = `Injectable`, `Module`, `Global`); `APP_GUARD`, `APP_INTERCEPTOR`, `APP_PIPE`, `APP_FILTER` from `@nestjs/core`, judged by the resolved name so aliases count; runtime lookups `get`, `resolve`, `getOrThrow` with an identifier argument; `@UseGuards`, `@UseInterceptors`, `@UsePipes`, `@UseFilters` arguments.
+- **Fixpoint**: needed identities and live classes are computed together. Loose-name matching is used only when an exact identity is not found.
+- **Confidence** drops to medium when any injection is unknown or matched by loose name. Such issues are not high-confidence claims.
+- **Dynamic modules** (`forRoot`, `forFeature`, a provider list that is not static) are skipped with a warning naming `DynamicModule`.
+- **`nest-unused-module-export`** is skipped for `@Global` modules and for library packages (private is false and `main` or `exports` is set). Consumers exclude the module's own registrations.
+- **`NEST_IMPLICIT`** in `deps.rs` lists packages that NestJS uses without an import (`reflect-metadata`, `class-validator`, `class-transformer`, `@nestjs/platform-express`). They count as used, and each has a reason in `deps.rs`.
+- **Not implemented**: TypeORM, Prisma, and Drizzle conventions (SPEC section 9, not in the Phase 6 acceptance).
+
+## Phase 7: npm packaging (Linux x64 only)
+
+- **Shape**: a main package with a launcher and no dependencies, and one platform package per target, with `os` and `cpu` set. Platform packages are pinned as `optionalDependencies`. There is no `postinstall`.
+- **Binary**: static musl, stripped, LTO. About 4.8 MB.
+- **Placeholders**: package name `deadgraph`, platform package `deadgraph-linux-x64` without a scope. The real name and `@<scope>` are owner items.
+- **Only `linux-x64` is built.** `packaging/platforms.json` lists the others as pending: `linux-arm64`, `darwin-x64`, `darwin-arm64`, `win32-x64`, `win32-arm64`.
+- **Not published.** The tarballs are built and installed from disk by `packaging/test/install-test.sh`. No npm publish was run.
+- **CI** (`.github/workflows/package.yml`) runs the same steps on ubuntu only. It has not been run on GitHub from here.
+
+## Phase 8: docs, annotations, init, benchmarks
+
+- **`deadgraph init`** writes `deadgraph.json` from the analysis. It includes the entries found, the NestJS rule when it applies, and comments. It refuses to overwrite without `--force`. With no entry found, the entry list is empty and a comment says what to add.
+- **Config schema** is `schemas/deadgraph.schema.json`. It is copied into the main package as `schema.json`, so the `$schema` path that `init` writes resolves after install.
+- **Stale ignore entries** (an `ignore` or `ignoreExports` glob, or an `ignoreDependencies` name, that matches nothing) produce a warning. This closes the SPEC 10 requirement.
+- **GitHub annotations** are one per issue: `::error|::warning file=…,line=…,col=…,title=deadgraph::CODE symbol: reason`.
+- **Benchmarks** are in `bench/`, with pinned Knip 6.59.0 and gpt-tokenizer 4.1.2. Results are in `bench/results/`. Token cost per item is 0.95–1.14 of Knip's on the inputs measured. Speed: deadgraph is faster at 200 and 2,000 files, and Knip is faster at 10,000 (534 ms against 802 ms). Numbers are from this container, not a dedicated machine.
+- **Task-level benchmark** (SPEC section 11) has **not been run**. It needs pinned real repositories, an agent, and repeated runs. No result is reported.
+
+## Known gaps (not done, and not claimed)
+
+- Windows and macOS: not built and not tested here. CI lists them but has not been seen.
+- Platforms other than linux-x64: not built.
+- TypeORM, Prisma, Drizzle conventions.
+- `--workspace` and `--timings` options (SPEC section 10).
+- Symbol-level `<` chains in the agent output. Only file-level chains are shown, plus NestJS `related`.
+- Nest issues with an unknown injection are medium, not high.
+- The first commit `21e8910` has a model-name co-author trailer, which the goal forbids. Fixing it needs a history rewrite and force push, so it is an owner decision. Later commits have none.
+- Mutation checks for NestJS were run by hand, not kept as tests.
+- Real-repository benchmarks (at least five pinned OSS repos, two NestJS) were not run.
