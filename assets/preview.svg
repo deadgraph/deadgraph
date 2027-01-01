@@ -1,21 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-label="Illustrative deadgraph terminal report">
-  <rect x=".5" y=".5" width="959" height="519" rx="12" fill="#0d1117" stroke="#30363d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-label="Illustrative deadgraph terminal report">
+  <rect x=".5" y=".5" width="959" height="339" rx="12" fill="#0d1117" stroke="#30363d"/>
   <path d="M1 40V12A11 11 0 0 1 12 1H948A11 11 0 0 1 959 12V40Z" fill="#161b22"/>
   <circle cx="24" cy="20" r="6" fill="#ff5f57"/><circle cx="44" cy="20" r="6" fill="#febc2e"/><circle cx="64" cy="20" r="6" fill="#28c840"/>
   <text x="480" y="25" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Design preview</text>
-  <g font-family="ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace" font-size="15" xml:space="preserve">
-    <text x="28" y="74" xml:space="preserve"><tspan fill="#7ee787">$ </tspan><tspan fill="#e6edf3">deadgraph</tspan></text>
-    <text x="28" y="126" xml:space="preserve"><tspan fill="#ff7b72">unused-export</tspan><tspan fill="#8b949e">  2 issues</tspan></text>
-    <text x="28" y="152" xml:space="preserve"><tspan fill="#79c0ff">  src/utils/date.ts:21:17</tspan><tspan fill="#e6edf3">                  formatLegacyDate</tspan><tspan fill="#7ee787">      high</tspan></text>
-    <text x="28" y="178" xml:space="preserve"><tspan fill="#8b949e">    no references in the project</tspan></text>
-    <text x="28" y="204" xml:space="preserve"><tspan fill="#79c0ff">  src/utils/format.ts:8:14</tspan><tspan fill="#e6edf3">                 padLabel</tspan><tspan fill="#7ee787">              high</tspan></text>
-    <text x="28" y="230" xml:space="preserve"><tspan fill="#8b949e">    only used by formatLegacyDate, which is unused</tspan></text>
-    <text x="28" y="282" xml:space="preserve"><tspan fill="#ff7b72">unused-dependency</tspan><tspan fill="#8b949e">  1 issue</tspan></text>
-    <text x="28" y="308" xml:space="preserve"><tspan fill="#79c0ff">  package.json:18:5</tspan><tspan fill="#e6edf3">                        left-pad</tspan><tspan fill="#7ee787">              high</tspan></text>
-    <text x="28" y="334" xml:space="preserve"><tspan fill="#8b949e">    listed in dependencies, but never used</tspan></text>
-    <text x="28" y="386" xml:space="preserve"><tspan fill="#ff7b72">unused-file</tspan><tspan fill="#8b949e">  1 issue</tspan></text>
-    <text x="28" y="412" xml:space="preserve"><tspan fill="#79c0ff">  src/jobs/old-sync.ts:1:1</tspan><tspan fill="#e6edf3">                 -</tspan><tspan fill="#e3b341">                     medium</tspan></text>
-    <text x="28" y="438" xml:space="preserve"><tspan fill="#8b949e">    unreachable, but next to a dynamic import</tspan></text>
-    <text x="28" y="490" xml:space="preserve"><tspan fill="#e6edf3">4 issues</tspan><tspan fill="#8b949e"> (3 high, 1 medium), 2 low-confidence hidden</tspan></text>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace" font-size="16" xml:space="preserve">
+    <text x="28" y="74" xml:space="preserve"><tspan fill="#7ee787">$ </tspan><tspan fill="#e6edf3">deadgraph --format agent</tspan></text>
+    <text x="28" y="126" xml:space="preserve"><tspan fill="#8b949e">deadgraph/1 issues=4 shown=4 hidden_low=2</tspan></text>
+    <text x="28" y="152" xml:space="preserve"><tspan fill="#ff7b72">unused-export </tspan><tspan fill="#7ee787">high</tspan></text>
+    <text x="28" y="178" xml:space="preserve"><tspan fill="#79c0ff"> src/utils/date.ts</tspan><tspan fill="#8b949e"> 21-34 </tspan><tspan fill="#e6edf3">formatLegacyDate</tspan></text>
+    <text x="28" y="204" xml:space="preserve"><tspan fill="#79c0ff"> src/utils/format.ts</tspan><tspan fill="#8b949e"> 8-12 </tspan><tspan fill="#e6edf3">padLabel</tspan><tspan fill="#8b949e"> &lt; formatLegacyDate</tspan></text>
+    <text x="28" y="230" xml:space="preserve"><tspan fill="#ff7b72">unused-dependency </tspan><tspan fill="#7ee787">high</tspan></text>
+    <text x="28" y="256" xml:space="preserve"><tspan fill="#79c0ff"> package.json</tspan><tspan fill="#8b949e"> 18 </tspan><tspan fill="#e6edf3">left-pad</tspan></text>
+    <text x="28" y="282" xml:space="preserve"><tspan fill="#ff7b72">unused-file </tspan><tspan fill="#e3b341">medium</tspan><tspan fill="#8b949e"> near-dynamic-import</tspan></text>
+    <text x="28" y="308" xml:space="preserve"><tspan fill="#79c0ff"> src/jobs/old-sync.ts</tspan></text>
   </g>
 </svg>

@@ -2,20 +2,20 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-  <img src="assets/logo-light.svg" alt="deadgraph: dead code finder for JavaScript and TypeScript" width="440">
+  <img src="assets/logo-light.svg" alt="deadgraph: dead code reports built for AI agents" width="440">
 </picture>
 
-**Find the code your project no longer uses.**<br>
-Trace every file, export, and dependency in any JavaScript or TypeScript project from your entry points, and see exactly why something is dead.
+**Dead code reports built for AI agents.**<br>
+Trace every file, export, and dependency in any JavaScript or TypeScript project from your entry points, and get a report your agent can act on without burning its context.
 
 ![status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)
 ![built with Rust](https://img.shields.io/badge/built%20with-Rust-555)
 ![platform: Windows, Linux, macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-555)
 ![license: MIT (planned)](https://img.shields.io/badge/license-MIT%20(planned)-97ca00)
 
-[Get started](#get-started) · [Features](#features) · [Issue types](#issue-types) · [Frameworks](#framework-support) · [Configuration](#configuration) · [CI](#ci) · [Roadmap](#roadmap)
+[Get started](#get-started) · [AI agents](#built-for-ai-agents) · [Features](#features) · [Issue types](#issue-types) · [Frameworks](#framework-support) · [Configuration](#configuration) · [CI](#ci) · [Roadmap](#roadmap)
 
-<img src="assets/preview.svg" alt="Design preview of a deadgraph report listing unused exports, an unused dependency, and an unused file" width="960">
+<img src="assets/preview.svg" alt="Design preview of a compact deadgraph agent report listing unused exports, an unused dependency, and an unused file" width="960">
 
 <sub>Design preview. The final output may differ.</sub>
 
@@ -29,6 +29,8 @@ Trace every file, export, and dependency in any JavaScript or TypeScript project
 JavaScript and TypeScript projects collect code that nobody uses: old files, forgotten exports, and packages no one imports. Counting references is not enough to find it, because two dead files that import each other both look used.
 
 deadgraph is designed to start from your real entry points and follow every connection. Whatever it cannot reach is dead, including code that exists only to serve other dead code, and each issue comes with the reason.
+
+For an AI agent, the report is only part of the cost. Oversized output, extra tool calls, and false positives all use up context. deadgraph aims to lower the **total tokens needed to finish a cleanup**, not just the size of the report.
 
 It is built for any JavaScript or TypeScript project: apps, APIs, libraries, CLIs, and monorepos. No framework is required.
 
@@ -44,7 +46,34 @@ Planned commands:
 | `deadgraph init` | Generate a suggested config from your project |
 | `deadgraph why <file>` | Show the shortest path from an entry point to a file, or say that none exists |
 | `deadgraph why <file:export>` | Do the same for a single export |
+| `deadgraph explain <code>` | Briefly explain an issue type and how to fix it |
 | `deadgraph baseline` | Record existing issues so later runs report only new ones |
+
+## Built for AI agents
+
+Run `deadgraph --format agent` for a compact plain-text report:
+
+```text
+deadgraph/1 issues=4 shown=4 hidden_low=2
+unused-export high
+ src/utils/date.ts 21-34 formatLegacyDate
+ src/utils/format.ts 8-12 padLabel < formatLegacyDate
+unused-dependency high
+ package.json 18 left-pad
+unused-file medium near-dynamic-import
+ src/jobs/old-sync.ts
+```
+
+`padLabel < formatLegacyDate` means `padLabel` is dead because only `formatLegacyDate` uses it, and that is dead too.
+
+- **No repetition.** Issue types, confidence, and reasons are written once per group.
+- **Line ranges.** Agents can read just the code they need to change, not the whole file.
+- **Bounded output.** `--max-tokens` caps the estimated report size, with the most reliable issues first. `--after` continues where the report stopped.
+- **Whole chains in one run.** Code that is dead only because its users are dead is reported together, so agents do not have to delete, rerun, and repeat.
+- **Start small.** `--summary` shows counts by issue type and directory.
+- **Safe to automate.** No prompts, no pagers, stable exit codes, and one-line errors. File and symbol names are escaped so they cannot forge report lines.
+
+We will publish token savings only with a reproducible benchmark that covers the whole cleanup task.
 
 ## Features
 
@@ -54,7 +83,7 @@ Planned commands:
 - **Confidence levels.** Every issue is `high`, `medium`, or `low`. Low-confidence issues are hidden by default and only counted.
 - **Monorepo support.** Understands npm, pnpm, Yarn, and Bun workspaces, and resolves internal packages to their source.
 - **Framework aware.** Optional analysis for code that imports alone cannot explain, starting with NestJS.
-- **Output for people and machines.** Text, versioned JSON, and GitHub Actions annotations.
+- **Output for people and machines.** Compact agent format, readable text, versioned JSON, and GitHub Actions annotations.
 - **Deterministic.** The same project gives the same report, whatever the thread count.
 
 When there is a trade-off, deadgraph prefers **missing an issue over reporting a false one**.
@@ -137,9 +166,10 @@ Fully dynamic imports cannot be resolved statically. deadgraph reports them as w
 - [ ] **Phase 2:** File graph and import resolution
 - [ ] **Phase 3:** Symbol graph and export analysis
 - [ ] **Phase 4:** Dependencies and monorepos
-- [ ] **Phase 5:** Framework support, starting with NestJS
-- [ ] **Phase 6:** npm packaging for Linux, macOS, and Windows on x64 and arm64
-- [ ] **Phase 7:** Baseline, GitHub annotations, `init`, docs, and benchmarks
+- [ ] **Phase 5:** AI agent interface: compact format, token limits, summaries, and baseline
+- [ ] **Phase 6:** Framework support, starting with NestJS
+- [ ] **Phase 7:** npm packaging for Linux, macOS, and Windows on x64 and arm64
+- [ ] **Phase 8:** GitHub annotations, `init`, docs, and benchmarks
 
 The scope may change after the Phase 0 findings.
 
