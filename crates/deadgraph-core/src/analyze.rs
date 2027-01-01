@@ -34,6 +34,46 @@ pub struct Warning {
     pub message: String,
 }
 
+/// A workspace package, for `--workspace`. The root package is not one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Workspace {
+    pub name: Option<String>,
+    /// Project-relative folder with `/` separators.
+    pub dir: String,
+}
+
+/// Wall-clock time of one step of `analyze`, for `--timings`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Step {
+    pub name: &'static str,
+    pub elapsed: std::time::Duration,
+}
+
+/// Records the time between steps.
+struct Clock {
+    last: std::time::Instant,
+    steps: Vec<Step>,
+}
+
+impl Clock {
+    fn start() -> Self {
+        Clock {
+            last: std::time::Instant::now(),
+            steps: Vec::new(),
+        }
+    }
+
+    /// Ends the step that just finished, and names it.
+    fn lap(&mut self, name: &'static str) {
+        let now = std::time::Instant::now();
+        self.steps.push(Step {
+            name,
+            elapsed: now.duration_since(self.last),
+        });
+        self.last = now;
+    }
+}
+
 #[derive(Debug)]
 pub struct Analysis {
     /// Every issue with severity set, before the confidence filter.
@@ -53,9 +93,39 @@ pub struct Analysis {
     pub min_confidence: Confidence,
     pub production: bool,
     pub nest_active: bool,
+    /// Packages below the root, in the order discovered.
+    pub workspaces: Vec<Workspace>,
+    /// Time of each step, in order.
+    pub timings: Vec<Step>,
 }
 
 impl Analysis {
+    /// Resolves `--workspace`: a package name, or a folder such as `packages/app`.
+    /// Returns the folder. The error lists the workspaces that exist.
+    pub fn workspace_dir(&self, selector: &str) -> Result<String, Error> {
+        let folder = selector.trim_start_matches("./").trim_end_matches('/');
+        if let Some(ws) = self
+            .workspaces
+            .iter()
+            .find(|w| w.name.as_deref() == Some(selector) || w.dir == folder)
+        {
+            return Ok(ws.dir.clone());
+        }
+        let names: Vec<String> = self
+            .workspaces
+            .iter()
+            .map(|w| w.name.clone().unwrap_or_else(|| w.dir.clone()))
+            .collect();
+        Err(Error::Usage(if names.is_empty() {
+            "--workspace: this project has no workspaces".to_string()
+        } else {
+            format!(
+                "--workspace: no workspace named {selector:?}. Workspaces: {}",
+                names.join(", ")
+            )
+        }))
+    }
+
     pub fn index_of(&self, rel: &str) -> Option<usize> {
         self.graph.index.get(rel).copied()
     }
@@ -375,6 +445,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         )));
     }
 
+    let mut clock = Clock::start();
+
     // 1. Config.
     let (cfg_path, explicit) = match &opts.config {
         Some(p) => (p.clone(), true),
@@ -385,6 +457,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         config.file.production = p;
     }
     let production = config.file.production;
+
+    clock.lap("config");
 
     // 2. Packages and discovery.
     let packages = manifest::discover(&root)?;
@@ -410,6 +484,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         .collect();
     let file_set: BTreeSet<String> = files.iter().cloned().collect();
 
+    clock.lap("discovery");
+
     // 3. Parse in parallel. Each file's arena is freed inside parse_file.
     let parse_all = || -> Vec<FileFacts> {
         files
@@ -425,6 +501,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
             .install(parse_all),
         None => parse_all(),
     };
+
+    clock.lap("parse");
 
     // 4. File nodes.
     let mut warnings: Vec<Warning> = Vec::new();
@@ -505,6 +583,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         .map(|(i, n)| (n.rel.clone(), i))
         .collect();
 
+    clock.lap("file nodes");
+
     // 5. Resolve every static specifier (and static dynamic imports) in parallel.
     let resolver = Resolve::new(&root);
     let ctx = ResolveCtx {
@@ -536,6 +616,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
     for (n, map) in nodes.iter_mut().zip(resolved) {
         n.resolved = map;
     }
+
+    clock.lap("resolve");
 
     // 6. Dynamic imports with a fixed prefix: every matching file is alive.
     for i in 0..nodes.len() {
@@ -589,6 +671,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         }
     }
 
+    clock.lap("dynamic imports");
+
     // 7. Entries.
     let mut prod_entries: BTreeSet<String> = BTreeSet::new();
     let mut test_entries: BTreeSet<String> = BTreeSet::new();
@@ -638,6 +722,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         }
     }
 
+    clock.lap("entries");
+
     // 8. Graph and mark-and-sweep, two passes (SPEC section 4).
     let graph = Graph::build(nodes);
     let seeds_prod: Vec<usize> = production_entries
@@ -653,6 +739,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
     let (alive_all, parent) = graph.reach(&seeds_all);
     let usage_prod = symbols::compute(&graph, &alive_prod);
     let usage_all = symbols::compute(&graph, &alive_all);
+
+    clock.lap("graph and sweep");
 
     // 9. Nest and dependency analysis.
     let nest_active = match config.nest_mode {
@@ -840,7 +928,17 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
     });
     warnings.sort_by(|a, b| (&a.file, &a.message).cmp(&(&b.file, &b.message)));
 
+    clock.lap("nest, dependencies and symbol issues");
+
     let file_count = graph.files.len();
+    let workspaces = packages
+        .iter()
+        .filter(|p| !p.dir.is_empty())
+        .map(|p| Workspace {
+            name: p.name.clone(),
+            dir: p.dir.clone(),
+        })
+        .collect();
     Ok(Analysis {
         issues,
         warnings,
@@ -856,6 +954,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
         min_confidence: config.min_confidence,
         production,
         nest_active,
+        workspaces,
+        timings: clock.steps,
     })
 }
 

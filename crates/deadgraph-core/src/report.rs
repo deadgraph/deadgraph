@@ -425,6 +425,13 @@ pub fn filter(v: &mut Visible, codes: Option<&[Code]>, file: Option<&globset::Gl
     });
 }
 
+/// Keeps only the issues inside one folder, for `--workspace`. `dir` has `/` separators.
+pub fn in_dir(v: &mut Visible, dir: &str) {
+    let prefix = format!("{dir}/");
+    v.issues
+        .retain(|i| i.file == dir || i.file.starts_with(&prefix));
+}
+
 /// Removes issues recorded in a baseline (matched by code, path and symbol, not line).
 pub fn apply_baseline(
     v: &mut Visible,

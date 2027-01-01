@@ -185,12 +185,17 @@ Liveness of providers is computed from facts, not from registration alone (SPEC 
 - **Benchmarks** are in `bench/`, with pinned Knip 6.59.0 and gpt-tokenizer 4.1.2. Results are in `bench/results/`. Token cost per item is 0.95–1.14 of Knip's on the inputs measured. Speed: deadgraph is faster at 200 and 2,000 files, and Knip is faster at 10,000 (534 ms against 802 ms). Numbers are from this container, not a dedicated machine.
 - **Task-level benchmark** (SPEC section 11) has **not been run**. It needs pinned real repositories, an agent, and repeated runs. No result is reported.
 
+## Phase 8 addendum: `--workspace` and `--timings` (SPEC section 10)
+
+- **`--workspace`** takes a package name or a folder. The root package is not a workspace, so it cannot be selected. An unknown name is a usage error (exit 2) that lists the workspaces. The filter keeps issues whose file is inside the folder, and it runs before the exit code is computed, like every other filter.
+- **`--timings`** prints each step's wall-clock time to stderr. The library returns the times in `Analysis::timings`; the CLI prints them. Stdout is unchanged.
+- **Help text** must stay under 600 tokens (SPEC section 10). The test measures bytes / 2, and `--help` is 1199 bytes to fit. Descriptions were shortened to make room.
+
 ## Known gaps (not done, and not claimed)
 
 - Windows and macOS: not built and not tested here. CI lists them but has not been seen.
 - Platforms other than linux-x64: not built.
 - TypeORM, Prisma, Drizzle conventions.
-- `--workspace` and `--timings` options (SPEC section 10).
 - Symbol-level `<` chains in the agent output. Only file-level chains are shown, plus NestJS `related`.
 - Nest issues with an unknown injection are medium, not high.
 - The first commit `21e8910` has a model-name co-author trailer, which the goal forbids. Fixing it needs a history rewrite and force push, so it is an owner decision. Later commits have none.

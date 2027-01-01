@@ -36,7 +36,7 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Import chain from an entry to a file or export.
+    /// Import chain to a file or export.
     Why {
         /// Project-relative file, or file:export.
         #[arg(required = true)]
@@ -56,7 +56,7 @@ enum Command {
         /// An issue code such as unused-export.
         code: String,
     },
-    /// Write a baseline of current issues.
+    /// Record current issues.
     Baseline {
         /// Project directory.
         #[arg(long, default_value = ".")]
@@ -87,10 +87,10 @@ struct RunArgs {
     /// Project directory.
     #[arg(default_value = ".")]
     path: PathBuf,
-    /// text, json, github, agent (env DEADGRAPH_FORMAT).
+    /// text, json, github, agent.
     #[arg(long, value_enum, value_name = "FMT", hide_possible_values = true)]
     format: Option<Format>,
-    /// Config file (default: deadgraph.json).
+    /// Config (default deadgraph.json).
     #[arg(long, value_name = "FILE")]
     config: Option<PathBuf>,
     /// Ignore test files.
@@ -102,19 +102,22 @@ struct RunArgs {
     /// high, medium or low.
     #[arg(long, value_name = "LVL")]
     min_confidence: Option<String>,
-    /// Only these codes, comma-separated.
+    /// Only these codes.
     #[arg(long, value_name = "CODE")]
     code: Option<String>,
-    /// Only files matching this glob.
+    /// Only files matching glob.
     #[arg(long, value_name = "GLOB")]
     file: Option<String>,
-    /// Hide issues in this baseline.
+    /// Workspace name or folder.
+    #[arg(long, value_name = "NAME")]
+    workspace: Option<String>,
+    /// Hide baseline issues.
     #[arg(long, value_name = "FILE")]
     baseline: Option<PathBuf>,
-    /// Token limit; 0 = none (agent default 2000).
+    /// Token limit, 0 = none (default 2000).
     #[arg(long, value_name = "N")]
     max_tokens: Option<usize>,
-    /// Resume after a key from `more=`.
+    /// Resume after a more= key.
     #[arg(long, value_name = "KEY")]
     after: Option<String>,
     /// Counts per code and folder.
@@ -123,6 +126,9 @@ struct RunArgs {
     /// Parse threads.
     #[arg(long, value_name = "N")]
     threads: Option<usize>,
+    /// Step times to stderr.
+    #[arg(long)]
+    timings: bool,
     /// Always exit 0.
     #[arg(long)]
     exit_zero: bool,
@@ -346,6 +352,15 @@ fn run_analyze(cli: RunArgs) -> ExitCode {
         Ok(a) => a,
         Err(e) => return fail(e.exit_code() as u8, &e.to_string()),
     };
+    if cli.timings {
+        for step in &analysis.timings {
+            eprintln!(
+                "timing {}: {:.1} ms",
+                step.name,
+                step.elapsed.as_secs_f64() * 1000.0
+            );
+        }
+    }
     if let Some(level) = &cli.min_confidence {
         match Confidence::parse(level) {
             Some(c) => analysis.min_confidence = c,
@@ -389,6 +404,12 @@ fn run_analyze(cli: RunArgs) -> ExitCode {
         report::apply_baseline(&mut visible, set);
     }
     report::filter(&mut visible, codes.as_deref(), file_glob.as_ref());
+    if let Some(selector) = &cli.workspace {
+        match analysis.workspace_dir(selector) {
+            Ok(dir) => report::in_dir(&mut visible, &dir),
+            Err(e) => return fail(2, &e.to_string()),
+        }
+    }
 
     for w in &analysis.warnings {
         // Warnings go to stderr. Agent output keeps them short and counts them on stdout.

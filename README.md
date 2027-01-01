@@ -59,7 +59,7 @@ Commands:
 | `deadgraph explain <code>` | Explain an issue code and how to handle it. |
 | `deadgraph baseline` | Record current issues, so later runs report only new ones. |
 
-Useful flags: `--production` (ignore tests), `--min-confidence`, `--code`, `--file`, `--baseline <file>`, `--threads`, `--exit-zero`.
+Useful flags: `--production` (ignore tests), `--min-confidence`, `--code`, `--file`, `--workspace <name or folder>`, `--baseline <file>`, `--threads`, `--timings` (step times on stderr), `--exit-zero`.
 
 ## Built for AI agents
 
@@ -155,7 +155,6 @@ deadgraph will not:
 
 Also not yet done:
 
-- `--workspace` and `--timings`
 - symbol-level `<` chains in the agent format. It shows file-level chains only.
 - Fully dynamic imports cannot be resolved statically. They are reported as medium-confidence warnings, and affected issues are lowered.
 

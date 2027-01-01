@@ -20,6 +20,8 @@ All notable changes to deadgraph are recorded here. The format follows
   install test. Not published.
 - Benchmarks in `bench/`: token cost and speed against Knip, reproducible.
 - Warnings for ignore entries that match nothing.
+- `--workspace <name or folder>` limits the report to one package; `--timings`
+  prints the time of each analysis step to stderr.
 - Fixture harness with fixtures for resolution, symbols, dependencies, agent
   format, NestJS and monorepos.
 - CI workflow: fmt, clippy with `-D warnings`, tests on Linux, macOS and
@@ -31,4 +33,4 @@ All notable changes to deadgraph are recorded here. The format follows
 - Windows and macOS runs; platforms other than Linux x64.
 - Publishing to npm (package name and scope are owner items).
 - Task-level benchmark (SPEC section 11): not run.
-- TypeORM, Prisma and Drizzle conventions; `--workspace`, `--timings`.
+- TypeORM, Prisma and Drizzle conventions.

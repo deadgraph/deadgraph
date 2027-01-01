@@ -151,3 +151,71 @@ fn exit_zero_overrides_error_issues() {
     let (_, _, code) = run(&["--exit-zero", dir.to_str().unwrap()]);
     assert_eq!(code, 0);
 }
+
+#[test]
+fn workspace_keeps_only_issues_inside_that_package() {
+    let dir = fixtures().join("ws-npm");
+    let d = dir.to_str().unwrap();
+
+    let (out, err, code) = run(&[
+        "--format",
+        "agent",
+        "--max-tokens",
+        "0",
+        "--workspace",
+        "@ws/app",
+        d,
+    ]);
+    assert_eq!(code, 1, "{err}");
+    assert!(out.contains("packages/app/src/dead.ts"), "{out}");
+    assert!(out.contains("packages/app/package.json"), "{out}");
+    assert!(!out.contains("packages/core/"), "{out}");
+    assert!(
+        !out.contains("typescript"),
+        "root package.json issue leaked: {out}"
+    );
+
+    // A folder selects the same package.
+    let (out, _, _) = run(&[
+        "--format",
+        "agent",
+        "--max-tokens",
+        "0",
+        "--workspace",
+        "packages/core/",
+        d,
+    ]);
+    assert!(out.contains("packages/core/src/legacy.ts"), "{out}");
+    assert!(!out.contains("packages/app/"), "{out}");
+}
+
+#[test]
+fn unknown_workspace_is_a_usage_error_that_lists_the_workspaces() {
+    let dir = fixtures().join("ws-npm");
+    let d = dir.to_str().unwrap();
+    let (out, err, code) = run(&["--workspace", "nope", d]);
+    assert_eq!(code, 2);
+    assert!(out.is_empty());
+    assert!(err.contains("@ws/app, @ws/core"), "{err}");
+
+    // The root package is not a workspace, so it cannot be selected.
+    let (_, err, code) = run(&["--workspace", "ws-npm-root", d]);
+    assert_eq!(code, 2, "{err}");
+}
+
+#[test]
+fn timings_go_to_stderr_and_leave_stdout_alone() {
+    let dir = fixtures().join("agent-format");
+    let d = dir.to_str().unwrap();
+    let (plain, _, code_plain) = run(&["--format", "agent", "--max-tokens", "0", d]);
+    let (timed, err, code_timed) = run(&["--format", "agent", "--max-tokens", "0", "--timings", d]);
+    assert_eq!(plain, timed);
+    assert_eq!(code_plain, code_timed);
+    for step in ["config", "discovery", "parse", "resolve", "graph and sweep"] {
+        assert!(
+            err.contains(&format!("timing {step}: ")),
+            "missing {step}: {err}"
+        );
+    }
+    assert!(!plain.contains("timing "));
+}
