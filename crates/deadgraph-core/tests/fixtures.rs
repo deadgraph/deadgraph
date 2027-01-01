@@ -70,6 +70,21 @@ fn run_fixture(dir: &Path) -> Result<(), String> {
             ));
         }
     }
+    // Each listed text must appear in some warning message.
+    if let Some(texts) = expected.get("warnings").and_then(Value::as_array) {
+        for t in texts.iter().filter_map(Value::as_str) {
+            if !analysis.warnings.iter().any(|w| w.message.contains(t)) {
+                errors.push(format!(
+                    "no warning contains {t:?}; got {:?}",
+                    analysis
+                        .warnings
+                        .iter()
+                        .map(|w| w.message.clone())
+                        .collect::<Vec<_>>()
+                ));
+            }
+        }
+    }
     if let Some(items) = expected.get("issues").and_then(Value::as_array) {
         let codes: Option<BTreeSet<String>> = expected.get("codes").map(strings);
         let actual: Vec<&deadgraph_core::Issue> = analysis
@@ -107,6 +122,14 @@ fn run_fixture(dir: &Path) -> Result<(), String> {
                         errors.push(format!(
                             "{code} {file} {symbol:?}: line {} expected {line}",
                             i.line
+                        ));
+                    }
+                    if let Some(rel) = want.get("related").and_then(Value::as_str)
+                        && i.related.as_deref() != Some(rel)
+                    {
+                        errors.push(format!(
+                            "{code} {file} {symbol:?}: related {:?} expected {rel}",
+                            i.related
                         ));
                     }
                 }

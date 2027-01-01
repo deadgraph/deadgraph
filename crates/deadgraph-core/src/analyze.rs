@@ -556,15 +556,7 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
             prod_entries.extend(package_entries(pkg, &file_set));
         }
         if nest::detect(&packages) {
-            for pkg in &packages {
-                if let Some(Some(sr)) = pkg
-                    .json
-                    .get("nestSourceRoot")
-                    .map(|v| v.as_str().map(String::from))
-                {
-                    let _ = sr;
-                }
-            }
+            prod_entries.extend(nest::entries(&root, &file_set));
         }
     }
     if !config.file.entry.is_empty() {
@@ -791,7 +783,8 @@ pub fn analyze(opts: &Options) -> Result<Analysis, Error> {
     }));
 
     if nest_active {
-        let n = nest::analyze(&graph, &alive_prod, &alive_all);
+        let alive = if production { &alive_prod } else { &alive_all };
+        let n = nest::analyze(&graph, alive, &packages, &config);
         issues.extend(n.issues);
         warnings.extend(n.warnings.into_iter().map(|m| Warning {
             file: None,
